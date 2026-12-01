@@ -10,6 +10,16 @@ The estimated elasticity of substitution across suppliers of the same crop is **
 
 Recalibrating the model at substitution elasticities of 2 and 5 gives national gains of **0.326%** and **0.347%**, respectively. These values describe sensitivity to the sourcing assumption. [Sensitivity calculations](results/sensitivity.csv)
 
+## One corridor under historical climate
+
+Paving the **91.459 km of unpaved national route PE-1SC** in the 2011 inventory raises national household real income by **0.000947%**. Of the 194 provinces, **59 gain and 135 lose**. The gaining provinces contain **50.16% of the 2007 census population**. Huaytará gains the most (**+0.2284%**), Ica gains **0.0050%**, and Pachitea has the largest loss (**−0.0078%**). These are gross changes under the historical fixed harvest, before paving and maintenance costs. [All 194 provinces](results/corridor_provinces.csv) · [National results and solver checks](results/corridor_summary.csv)
+
+![Provincial real-income gains and losses from paving PE-1SC, with Ica and Huaytará outlined](figures/corridor_welfare.png)
+
+The pilot was selected for its verifiable inventory match before running the welfare model. Five source features form one continuous chain between the Ica and Huaytará areas. Each matches a distinct existing graph edge by both endpoints, surface and length. Paving those five edges lowers bilateral shipping costs for **1,051 unordered province pairs**. The largest drop is **5.33%** between Ica and Huaytará. Julia uses the new domestic costs and recalculates each province's cheapest access to the three border gateways. [Source features and graph nodes](results/corridor_features.csv) · [Corridor trade-cost matrix](results/corridor_costs.csv.gz)
+
+As a benchmark, Python rerouted both the historical network and the full 9,708 km national paving intervention. All **37,636 entries** in each matrix matched the corresponding v1.0.0 release. Using the original calibration, Julia reproduced the full-network national gain of **0.337783553%**, or **0.3378%**, and matched every previously reported provincial effect within 0.00000001 percentage points. [Routing checks](results/corridor_routing_checks.csv)
+
 ## Paving under three climate scenarios
 
 Each row compares paved and baseline roads under the same climate. National estimates weight provincial log real-income changes by 2007 census population. The difference column subtracts the unrounded historical paving estimate of 0.337784%.
@@ -63,6 +73,18 @@ Rscript --vanilla distribution.R peru-climate-roads
 ```
 
 Use the path to the extracted release directory if it is elsewhere. The R script joins all 194 boundaries by province code and verifies the national aggregates against Julia. It writes CSV tables to `results/` and PNG maps to `figures/`. The maps use a Lambert azimuthal equal-area projection centered on Peru. [R analysis](distribution.R)
+
+### Reproduce the PE-1SC corridor
+
+From the repository root, point the commands below at the extracted v1.0.0 data archive. Python uses the archive's pinned NumPy, pandas and SciPy dependencies and imports its district routing and freight aggregation functions. Julia uses the fitted sourcing exponent in `results/summary.csv`. R needs `sf` and Cairo graphics.
+
+```sh
+python3 corridor_roads.py peru-climate-roads
+julia --startup-file=no corridor.jl peru-climate-roads/data
+Rscript --vanilla corridor_map.R peru-climate-roads
+```
+
+The default Python run checks the committed five-feature crosswalk against the release inventory and both road graphs. To regenerate that crosswalk from the original endpoint records, add `--source "/path/to/Replication/input/final_arcs3.dta"` to the first command. Keep `pr_ccpp.dta` alongside it. The script verifies both source hashes, recreates Sotelo's rounded road-node keys, and matches the route, surface and length. The nearest archived district capital identifies the area at each end. [Sotelo source archive](https://www.journals.uchicago.edu/doi/suppl/10.1086/706859/suppl_file/2016519data.zip)
 
 ## Historical accounts
 

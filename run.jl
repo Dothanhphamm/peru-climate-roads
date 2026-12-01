@@ -74,4 +74,6 @@ function main()
     csv(joinpath(out,"summary.csv"),["metric","value"],(Tuple(r) for r in metrics))
     foreach(println,metrics)
 end
-main()
+if abspath(PROGRAM_FILE) == @__FILE__
+    main()
+end
