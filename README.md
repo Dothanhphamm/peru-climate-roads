@@ -10,6 +10,39 @@ The estimated elasticity of substitution across suppliers of the same crop is **
 
 Recalibrating the model at substitution elasticities of 2 and 5 gives national gains of **0.326%** and **0.347%**, respectively. These values describe sensitivity to the sourcing assumption. [Sensitivity calculations](results/sensitivity.csv)
 
+## Paving portfolios under a 1,000 km limit
+
+**The same five corridor sections win under historical climate and all three future scenarios.** Together they use **978.268 km**, leaving **21.732 km**. Julia ranked every one of the **120 feasible combinations** of seven matched sections, including the existing network. The objective is the census-population-weighted change in household real income within each climate. The distance cap applies to indivisible sections. The result is an exact optimum for this candidate set. [Winners and runners-up](results/portfolio_winners.csv) · [All 840 portfolio and climate evaluations](results/portfolio_scores.csv)
+
+| National route | District capitals nearest the two source endpoints | Paving km | Selected |
+|---|---|---:|:---:|
+| PE-08B | Chachapoyas and Celendín | 210.732 | Yes |
+| PE-12B | Sihuas and Tayabamba | 159.410 | Yes |
+| PE-26 | Alto Larán and Huancavelica | 212.054 | Yes |
+| PE-34E | San Antonio de Chuca and Espinar | 197.415 | Yes |
+| PE-5NC | Imaza and Manseriche | 198.657 | Yes |
+| PE-1SC | Huaytará and San José de los Molinos | 91.459 | No |
+| PE-28B | Santa Ana and Ayna | 156.561 | No |
+
+| Climate | National real-income gain | Provinces gaining | Provinces losing | Population in gaining provinces |
+|---|---:|---:|---:|---:|
+| Historical | 0.019536% | 80 | 114 | 69.12% |
+| RCP2.6, 2011–2040 | 0.019598% | 82 | 112 | 69.68% |
+| RCP6.0, 2011–2040 | 0.019582% | 82 | 112 | 69.68% |
+| RCP8.5, 2070–2099 | 0.019517% | 78 | 116 | 69.86% |
+
+The three future rows use the paired low-input yield estimates. Under both early scenarios, Canchis and Mariscal Cáceres switch from a loss to a gain. Under late RCP8.5, two provinces switch to gains and four switch to losses. Condorcanqui has the largest historical gain (**+2.8294%**) and Candarave the largest loss (**−0.1224%**). The supplemented yield estimates select the same five sections, with gains in 81, 80 and 75 provinces across the three futures. Construction and maintenance costs are excluded. [All 194 provinces in all seven cases](results/portfolio_provinces.csv)
+
+![Provincial real-income gains and losses for the best feasible portfolio under historical and future climates](figures/portfolio_welfare.png)
+
+The runner-up changes under late RCP8.5. Historically, substituting PE-1SC for PE-34E reduces the national gain by **0.000256 percentage points**. In the late paired-yield case, substituting PE-1SC for PE-12B reduces it by **0.000353 points**. A planner who chooses the historical winner also attains the highest modeled national gain under each future tested. [Portfolio rankings and market-clearing residuals](results/portfolio_scores.csv)
+
+### How the seven corridors were matched
+
+Python screened all **1,554** eligible unpaved national-road inventory features. Within each route it grouped features that share an original endpoint, yielding **240 connected components**. The candidate rule kept every unbranched chain at least 150 km long with an unambiguous match to the baseline and paved graphs, plus the previously verified PE-1SC pilot. These seven sections cover **1,226.288 km**. Other routes and partial upgrades are outside the optimization. The suffix in each corridor identifier is its smallest original feature ID. [All 240 screening decisions](results/portfolio_screen.csv) · [Matched features and graph nodes](results/portfolio_features.csv)
+
+Of the 98 selected inventory features, 80 connect distinct model nodes. The other 18 have both endpoints in the same rounded node. Their **5.345 km** count towards the cap, and the freight model assigns them no separate travel cost. Each portfolio changes the joint shortest paths and each province's cheapest border gateway. Julia clears all 20 crop markets using the original calibration. The historical full-paving benchmark remains **0.3378%**. Independent full-graph routing checks cover the winning matrix, both distinct runner-up matrices, existing roads and PE-1SC alone. [Winning 194 × 194 trade-cost matrix](results/portfolio_costs_107.csv.gz) · [Direct routing checks](results/portfolio_routing_checks.csv)
+
 ## One corridor under historical climate
 
 Paving the **91.459 km of unpaved national route PE-1SC** in the 2011 inventory raises national household real income by **0.000947%**. Of the 194 provinces, **59 gain and 135 lose**. The gaining provinces contain **50.16% of the 2007 census population**. Huaytará gains the most (**+0.2284%**), Ica gains **0.0050%**, and Pachitea has the largest loss (**−0.0078%**). These are gross changes under the historical fixed harvest, before paving and maintenance costs. [All 194 provinces](results/corridor_provinces.csv) · [National results and solver checks](results/corridor_summary.csv)
@@ -85,6 +118,19 @@ Rscript --vanilla corridor_map.R peru-climate-roads
 ```
 
 The default Python run checks the committed five-feature crosswalk against the release inventory and both road graphs. To regenerate that crosswalk from the original endpoint records, add `--source "/path/to/Replication/input/final_arcs3.dta"` to the first command. Keep `pr_ccpp.dta` alongside it. The script verifies both source hashes, recreates Sotelo's rounded road-node keys, and matches the route, surface and length. The nearest archived district capital identifies the area at each end. [Sotelo source archive](https://www.journals.uchicago.edu/doi/suppl/10.1086/706859/suppl_file/2016519data.zip)
+
+### Reproduce the portfolio search
+
+From the repository root, use the same extracted v1.0.0 release and Python, Julia and R environments as above. The second argument to the routing script is a local directory for the 120 regenerated matrices. The portfolio scores use integer metres for the cap and compare each intervention to existing roads under the same harvest.
+
+```sh
+python3 portfolio_roads.py peru-climate-roads portfolio-cache
+julia --startup-file=no portfolio.jl peru-climate-roads/data portfolio-cache
+python3 portfolio_roads.py peru-climate-roads portfolio-cache --check-winners
+Rscript --vanilla portfolio_map.R peru-climate-roads
+```
+
+To repeat the raw inventory screen, add `--source "/path/to/Replication/input/final_arcs3.dta"` to the first command and keep the companion `pr_ccpp.dta` in the same directory. For enumeration, Python starts with district and candidate-endpoint shortest paths, then updates affected distances after each individual edge upgrade. A path made shorter by an upgraded edge must pass through that edge. The verification command independently recomputes district paths with Dijkstra on the complete road graph. R checks all 194 province codes, the gain and loss counts, and the national welfare aggregates before drawing the maps.
 
 ## Historical accounts
 

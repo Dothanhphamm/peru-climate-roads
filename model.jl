@@ -15,6 +15,22 @@ function readcost(path,ids)
     cost
 end
 matrixcost(root,name,ids) = readcost(joinpath(root,"roads","matrices",name*".csv"),ids)
+function market_costs(D,port,origins,importv,exportv)
+    costs = D[:,origins]
+    importv > 0 && (costs = hcat(costs,port))
+    if exportv > 0
+        # The foreign buyer can purchase only from domestic suppliers.
+        border = importv > 0 ? vcat(port[origins],Inf) : port[origins]
+        costs = vcat(costs,transpose(border))
+    end
+    costs
+end
+function road_change(baseline,paved)
+    change = ones(size(baseline))
+    finite = isfinite.(baseline)
+    change[finite] = paved[finite] ./ baseline[finite]
+    change
+end
 function prepare(root; paving_path=joinpath(root,"roads","matrices","pave.csv"))
     p=readtable(joinpath(root,"provinces.csv")); farm=readtable(joinpath(root,"province_crop_baseline.csv"))
     trade=readtable(joinpath(root,"international_prices_flows.csv"))
@@ -57,25 +73,18 @@ function prepare(root; paving_path=joinpath(root,"roads","matrices","pave.csv"))
         @assert domestic>0 && 0<=exportq<harvest && (importq>0)==(importv>0)
         food=!isempty(obs[j]); spending=domestic.*(food ? foodarea : industrialarea)
         dest=copy(spending); prices=copy(pf[origins,j])
-        dist=copy(D[:,origins]); newdist=copy(pave[:,origins])
         if importv>0
             push!(sales,importv);push!(prices,importv/importq)
-            dist=hcat(dist,port);newdist=hcat(newdist,portp)
         end
-        if exportv>0
-            push!(dest,exportv)
-            # Foreign final demand can purchase only from Peruvian suppliers.
-            dist=vcat(dist,transpose(vcat(port[origins],importv>0 ? [Inf] : Float64[])))
-            newdist=vcat(newdist,transpose(vcat(portp[origins],importv>0 ? [Inf] : Float64[])))
-        end
-        change=ones(size(dist)); finite=isfinite.(dist)
-        change[finite]=newdist[finite]./dist[finite]
+        exportv>0 && push!(dest,exportv)
+        dist=market_costs(D,port,origins,importv,exportv)
+        change=road_change(dist,market_costs(pave,portp,origins,importv,exportv))
         push!(markets,(;crop,origins,sales,prices,dist,change,dest,food,obs=obs[j],
                        exportv,importv,known,domestic,share=spending./inc))
     end
     foodshare=sum(t.share for t in markets if t.food)
     @assert all(0 .< foodshare .< 1) && length(markets)==20
-    (;ids,crops,n,k,output,other,inc,pop,holdout,markets,foodshare)
+    (;ids,crops,n,k,output,other,inc,pop,holdout,markets,foodshare,ports)
 end
 
 # Entropy/gravity allocation of the historical spending margins. Origin
@@ -153,9 +162,12 @@ function estimate(m)
     x,grid,loss
 end
 
-function equilibrium(m,shares,kappa,paving; harvest=nothing)
-    logprices=[zeros(length(t.prices)) for t in m.markets]
-    income=copy(m.inc); index=zeros(m.n,m.k)
+function equilibrium(m,shares,kappa,paving; harvest=nothing, initial=nothing)
+    logprices = initial === nothing ? [zeros(length(t.prices)) for t in m.markets] : copy.(initial.logprices)
+    income = copy(initial === nothing ? m.inc : initial.income)
+    index=zeros(m.n,m.k)
+    # Factor CES weights into a fixed bilateral term and a changing producer-price term.
+    kernels = paving ? [pi .* t.change.^(-kappa) for (pi,t) in zip(shares,m.markets)] : shares
     err=Inf; budgeterr=Inf; iterations=0
     for outer in 1:700
         receipts=zeros(m.n); err=0.
@@ -169,16 +181,19 @@ function equilibrium(m,shares,kappa,paving; harvest=nothing)
             if t.food
                 spending[1:m.n]=t.share.*income
             end
-            cost=paving ? log.(t.change) : zeros(size(t.change))
             for it in 1:100
-                changes=cost.+x'
-                w=pi.*exp.(-kappa.*changes); den=vec(sum(w;dims=2)); w./=den
+                w=kernels[j].*transpose(exp.(-kappa .* x)); den=vec(sum(w;dims=2)); w./=den
                 domestic=view(w,:,localcols)
                 demand=domestic'*spending
                 supply=endowment_value.*exp.(x[localcols])
                 excess=supply-demand; residual=maximum(abs.(excess./supply))
                 if residual<2e-11
-                    index[:,j]=kappa==0 ? vec(sum(pi.*changes;dims=2))[1:m.n] : -log.(den[1:m.n])/kappa
+                    if kappa == 0
+                        changes = paving ? log.(t.change) .+ transpose(x) : transpose(x)
+                        index[:,j] = vec(sum(pi .* changes;dims=2))[1:m.n]
+                    else
+                        index[:,j] = -log.(den[1:m.n])/kappa
+                    end
                     receipts[t.origins]+=supply
                     err=max(err,residual)
                     break
