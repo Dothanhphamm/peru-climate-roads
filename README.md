@@ -31,6 +31,16 @@ The **paired low-input** estimates use the release's fitted low-input ratios on 
 
 The **supplemented low-input** sensitivity uses local estimates, transfers across provinces and survey-based weather proxies. It assigns barley a factor of 1. The national paving gains are 0.3385%, 0.3381% and 0.3357% in scenario order. Late RCP8.5 gives gains in 153 provinces and losses in 41. Concepción (Junín) and Dos de Mayo (Huánuco) also switch to small positive gains in that run. The late-scenario change in the national return to paving is small and its sign depends on the yield assumptions. [Input definitions and provenance](https://github.com/Dothanhphamm/peru-climate-roads/releases/tag/v1.0.0) · [Both sets of estimates](results/climate_summary.csv)
 
+## Distribution of gains and losses
+
+The share of the model population living in provinces that gain from paving is **86.60%** under historical climate and both early scenarios. It rises to **87.13%** under late RCP8.5 in the paired low-input run and **87.53%** in the supplemented run. The population-weighted median provincial gain stays near **0.14%**. Population weights come from the 2007 census, and each result describes the representative household in a province. [Distribution summary](results/distribution_summary.csv)
+
+![Province maps of the gains and losses from paving under historical climate and three future scenarios. Orange indicates a loss and blue indicates a gain.](figures/paving_gains_and_losses.png)
+
+In the paired low-input late RCP8.5 run, the local return to paving rises most in **Chumbivilcas, Cusco** (+0.798 percentage points) and falls most in **Carabaya, Puno** (−0.258 points). The maps below use a shared percentage-point scale. White circles mark provinces where paving switches from a loss to a gain. All switches occur in late RCP8.5. [Province-level estimates](results/climate_province_welfare.csv) · [Sign changes](results/distribution_sign_changes.csv)
+
+![Maps of changes in the paving return relative to historical climate, for both approaches to filling yield gaps. White circles mark sign changes.](figures/paving_change_from_historical.png)
+
 ## Reproduce the run
 
 Download the 2008–2011 historical inputs and road networks from the [v1.0.0 data release](https://github.com/Dothanhphamm/peru-climate-roads/releases/tag/v1.0.0). Select the asset named `peru-climate-roads-v1.0.0.zip`. Place it in the repository root. The release includes data, source documentation and the Python data-build scripts. The model uses the release’s freight-cost estimates and fits its own sourcing elasticity from household purchase prices.
@@ -44,7 +54,15 @@ julia --startup-file=no run.jl
 
 The entry point loads `peru-climate-roads/data/` and writes the estimates to `results/`. For a data release extracted elsewhere, use `julia --startup-file=no run.jl "/path/to/peru-climate-roads/data"`. The archive’s SHA-256 digest is `115b19fdb15a257f13dece06da63cce7af4811edf7206f9a625575687b4c1de9`.
 
-The inputs cover 194 provinces and 20 crops. There are 2,037 observed producing province–crop pairs. The paving matrix represents the upgrade of approximately 9,708 km of unpaved national roads. All outputs are CSV files in [results](results).
+The inputs cover 194 provinces and 20 crops. There are 2,037 observed producing province–crop pairs. The paving matrix represents the upgrade of approximately 9,708 km of unpaved national roads.
+
+Reproduce the distribution tables and maps from the committed Julia results and the release's province boundaries. Run this from the repository root with a Cairo-enabled R installation and the `sf` package. The published maps were generated with R 4.5.3 and `sf` 1.1-3.
+
+```sh
+Rscript --vanilla distribution.R peru-climate-roads
+```
+
+Use the path to the extracted release directory if it is elsewhere. The R script joins all 194 boundaries by province code and verifies the national aggregates against Julia. It writes CSV tables to `results/` and PNG maps to `figures/`. The maps use a Lambert azimuthal equal-area projection centered on Peru. [R analysis](distribution.R)
 
 ## Historical accounts
 
@@ -75,6 +93,8 @@ Provincial welfare is the change in nominal income divided by the change in the 
 | [province_welfare.csv](results/province_welfare.csv) | Population weights, nominal income, household prices and real income changes |
 | [climate_summary.csv](results/climate_summary.csv) | National paving gains and differences from the historical gain, gain and loss counts, yield coverage and solver diagnostics |
 | [climate_province_welfare.csv](results/climate_province_welfare.csv) | Paving and climate effects, historical comparison and gain or loss status for each province under both yield assumptions |
+| [distribution_summary.csv](results/distribution_summary.csv) | Population shares gaining or losing, weighted percentiles, and counts of provinces with higher or lower paving returns |
+| [distribution_sign_changes.csv](results/distribution_sign_changes.csv) | Provinces that change sign, with their historical and future paving returns |
 | [farmgate_fit.csv](results/farmgate_fit.csv) | Observed, baseline and paved-road prices for every producing province–crop pair |
 | [crop_accounts.csv](results/crop_accounts.csv) | Receipts, imports, export valuation, absorption and household-basket coverage by crop |
 | [unit_value_fit.csv](results/unit_value_fit.csv) | Observed and predicted log purchase unit values and training/holdout designation |
