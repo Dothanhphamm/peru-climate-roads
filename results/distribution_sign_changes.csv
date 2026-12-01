@@ -1,0 +1,7 @@
+"specification","scenario","ubigeo4","department","province","historical_paving_gain_pct","paving_gain_pct","paving_gain_change_pp","historical_paving_status","paving_status"
+"paired_low_input","RCP8.5_late","030400","APURIMAC","AYMARAES",-0.00507950649321927,0.00415862335995609,0.00923812985317536,"lose","gain"
+"paired_low_input","RCP8.5_late","120700","JUNIN","TARMA",-0.041952427554274,0.0151830442269667,0.0571354717812407,"lose","gain"
+"supplemented_low_input","RCP8.5_late","030400","APURIMAC","AYMARAES",-0.00507950649321927,0.0173676803700638,0.022447186863283,"lose","gain"
+"supplemented_low_input","RCP8.5_late","100300","HUANUCO","DOS DE MAYO",-0.00452945869496444,0.0133029973535929,0.0178324560485573,"lose","gain"
+"supplemented_low_input","RCP8.5_late","120200","JUNIN","CONCEPCION",-0.0435675381319421,0.00469908862656736,0.0482666267585095,"lose","gain"
+"supplemented_low_input","RCP8.5_late","120700","JUNIN","TARMA",-0.041952427554274,0.0428472344622077,0.0847996620164817,"lose","gain"
