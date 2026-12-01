@@ -1,9 +1,16 @@
 include("model.jl")
+include("climate.jl")
+
+function csv_value(value)
+    s = string(value)
+    return occursin(r"[,\n\r\"]", s) ? "\"" * replace(s, "\"" => "\"\"") * "\"" : s
+end
+
 function csv(path,header,rows)
     open(path,"w") do io
         println(io,join(header,","))
         for row in rows
-            println(io,join(row,","))
+            println(io,join((csv_value(value) for value in row),","))
         end
     end
 end
@@ -17,7 +24,8 @@ function main()
     @printf("Estimated sourcing exponent %.5f\n",kappa)
     base=equilibrium(m,shares,kappa,false)
     pave=equilibrium(m,shares,kappa,true)
-    effect=pave.logreal-base.logreal;gain=100expm1(dot(m.pop,effect))
+    effect=pave.logreal-base.logreal;gain=national_gain(m,effect)
+    climate_experiments(root,out,m,shares,kappa,base,pave)
     predictions=score(m,kappa;rows=true)
     train=filter(r->!r.held,predictions); test=filter(r->r.held,predictions)
     rmse(data,column)=sqrt(mean((r.observed-getproperty(r,column))^2 for r in data))

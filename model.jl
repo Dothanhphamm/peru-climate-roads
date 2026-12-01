@@ -150,7 +150,7 @@ function estimate(m)
     x,grid,loss
 end
 
-function equilibrium(m,shares,kappa,paving)
+function equilibrium(m,shares,kappa,paving; harvest=nothing)
     logprices=[zeros(length(t.prices)) for t in m.markets]
     income=copy(m.inc); index=zeros(m.n,m.k)
     err=Inf; budgeterr=Inf; iterations=0
@@ -158,6 +158,10 @@ function equilibrium(m,shares,kappa,paving)
         receipts=zeros(m.n); err=0.
         for (j,t) in enumerate(m.markets)
             pi=shares[j]; x=logprices[j]; localcols=1:length(t.origins)
+            endowment_value = t.sales[localcols]
+            if harvest !== nothing
+                endowment_value = endowment_value .* harvest[j]
+            end
             spending=copy(t.dest)
             if t.food
                 spending[1:m.n]=t.share.*income
@@ -168,7 +172,7 @@ function equilibrium(m,shares,kappa,paving)
                 w=pi.*exp.(-kappa.*changes); den=vec(sum(w;dims=2)); w./=den
                 domestic=view(w,:,localcols)
                 demand=domestic'*spending
-                supply=t.sales[localcols].*exp.(x[localcols])
+                supply=endowment_value.*exp.(x[localcols])
                 excess=supply-demand; residual=maximum(abs.(excess./supply))
                 if residual<2e-11
                     index[:,j]=kappa==0 ? vec(sum(pi.*changes;dims=2))[1:m.n] : -log.(den[1:m.n])/kappa

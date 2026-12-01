@@ -10,6 +10,27 @@ The estimated elasticity of substitution across suppliers of the same crop is **
 
 Recalibrating the model at substitution elasticities of 2 and 5 gives national gains of **0.326%** and **0.347%**, respectively. These values describe sensitivity to the sourcing assumption. [Sensitivity calculations](results/sensitivity.csv)
 
+## Paving under three climate scenarios
+
+Each row compares paved and baseline roads under the same climate. National estimates weight provincial log real-income changes by 2007 census population. The difference column subtracts the unrounded historical paving estimate of 0.337784%.
+
+| Climate and period | Paving gain | Difference from historical (percentage points) | Provinces gaining | Provinces losing |
+|---|---:|---:|---:|---:|
+| Historical (1981–2010 yield normal) | 0.3378% | — | 149 | 45 |
+| RCP2.6 early (2011–2040) | 0.3390% | +0.0012 | 149 | 45 |
+| RCP6.0 early (2011–2040) | 0.3390% | +0.0012 | 149 | 45 |
+| RCP8.5 late (2070–2099) | 0.3391% | +0.0013 | 151 | 43 |
+
+Under the paired low-input specification, every province keeps its historical gain or loss in both early scenarios. Under late RCP8.5, Aymaraes (Apurímac) and Tarma (Junín) switch from small losses to gains. Condorcanqui (Amazonas) gains the most in each scenario at about 6.16%. Chanchamayo (Junín) loses the most at about 0.82%–0.84%. Provincial estimates describe the effect of paving within each climate. The province table also reports the effect of climate alone under each road network. [National estimates](results/climate_summary.csv) · [All 194 provinces](results/climate_province_welfare.csv)
+
+### How the climate scenarios enter the model
+
+For each province and crop, the simulation multiplies observed harvest by the scenario's rain-fed yield factor. Each resulting harvest is fixed across the two road networks. The Julia solver clears all crop markets and updates household income using the historical calibration, including the same sourcing elasticity, household budget shares, non-agricultural income, and border assumptions.
+
+The **paired low-input** estimates use the release's fitted low-input ratios on the 1,285 producing pairs with both high- and low-input ratios available. They cover 71.5% of baseline harvested area. The other 752 producing pairs receive a factor of 1. The release estimates future low-input yields from the historical relationship between high- and low-input yields. Nationwide data on future low-input yields are unavailable. In the release's historical holdout, its estimated yield changes had a mean absolute error of 8.99 percentage points compared with 7.74 for a no-change forecast.
+
+The **supplemented low-input** sensitivity uses local estimates, transfers across provinces and survey-based weather proxies. It assigns barley a factor of 1. The national paving gains are 0.3385%, 0.3381% and 0.3357% in scenario order. Late RCP8.5 gives gains in 153 provinces and losses in 41. Concepción (Junín) and Dos de Mayo (Huánuco) also switch to small positive gains in that run. The late-scenario change in the national return to paving is small and its sign depends on the yield assumptions. [Input definitions and provenance](https://github.com/Dothanhphamm/peru-climate-roads/releases/tag/v1.0.0) · [Both sets of estimates](results/climate_summary.csv)
+
 ## Reproduce the run
 
 Download the 2008–2011 historical inputs and road networks from the [v1.0.0 data release](https://github.com/Dothanhphamm/peru-climate-roads/releases/tag/v1.0.0). Select the asset named `peru-climate-roads-v1.0.0.zip`. Place it in the repository root. The release includes data, source documentation and the Python data-build scripts. The model uses the release’s freight-cost estimates and fits its own sourcing elasticity from household purchase prices.
@@ -52,6 +73,8 @@ Provincial welfare is the change in nominal income divided by the change in the 
 |---|---|
 | [summary.csv](results/summary.csv) | Estimated elasticity, held-out fit, market-clearing diagnostics, national welfare and number of provinces gaining |
 | [province_welfare.csv](results/province_welfare.csv) | Population weights, nominal income, household prices and real income changes |
+| [climate_summary.csv](results/climate_summary.csv) | National paving gains and differences from the historical gain, gain and loss counts, yield coverage and solver diagnostics |
+| [climate_province_welfare.csv](results/climate_province_welfare.csv) | Paving and climate effects, historical comparison and gain or loss status for each province under both yield assumptions |
 | [farmgate_fit.csv](results/farmgate_fit.csv) | Observed, baseline and paved-road prices for every producing province–crop pair |
 | [crop_accounts.csv](results/crop_accounts.csv) | Receipts, imports, export valuation, absorption and household-basket coverage by crop |
 | [unit_value_fit.csv](results/unit_value_fit.csv) | Observed and predicted log purchase unit values and training/holdout designation |
