@@ -1,0 +1,4 @@
+network,matrix_entries,lower_ordered_pairs,disconnected_district_pairs,max_abs_error_vs_release
+baseline,37636,0,7322,0.0
+pave,37636,36384,7322,0.0
+corridor,37636,2102,7322,
