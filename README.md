@@ -1,1 +1,58 @@
-# peru-climate-roads
+# Peru's short-run return to paving national roads
+
+This independent spatial exchange model estimates how paving changes the purchasing power of Peruvian households over a period short enough to treat the crop harvest as fixed. Growers sell to different places as transport costs and farm-gate prices change. The historical and paved networks use the same quantities, demand parameters, outside incomes and border conditions. The calculation measures gross household benefits before construction or maintenance costs.
+
+## Results
+
+Upgrading approximately 9,708 km of unpaved national roads raises population-weighted household real income by **0.338%** in the model. Real income rises in **149 of Peru’s 194 model provinces**. Lower household prices account for most of the national gain. The population-weighted change in log nominal income is +0.061 percentage points, and the change in the log household price index is −0.276 percentage points. [Provincial estimates](results/province_welfare.csv)
+
+The estimated elasticity of substitution across suppliers of the same crop is **2.66**. Across 1,170 household-price observations held out in 37 provinces, log-price prediction error falls from 0.280 to 0.259 root mean squared log points, a **7.7% reduction** relative to a crop-and-year mean. Historical farm-gate prices fit by construction. Across both road networks the largest relative crop-market clearing error is below 2 × 10⁻¹¹. [Estimation and fit](results/summary.csv)
+
+Recalibrating the model at substitution elasticities of 2 and 5 gives national gains of **0.326%** and **0.347%**, respectively. These values describe sensitivity to the sourcing assumption. [Sensitivity calculations](results/sensitivity.csv)
+
+## Reproduce the run
+
+Download the 2008–2011 historical inputs and road networks from the [v1.0.0 data release](https://github.com/Dothanhphamm/peru-climate-roads/releases/tag/v1.0.0). Select the asset named `peru-climate-roads-v1.0.0.zip`. Place it in the repository root. The release includes data, source documentation and the Python data-build scripts. The model uses the release’s freight-cost estimates and fits its own sourcing elasticity from household purchase prices.
+
+From the repository root, run the following commands with Julia 1.10.10, `unzip` and `gzip` available. Julia uses only standard libraries.
+
+```sh
+unzip -q peru-climate-roads-v1.0.0.zip
+julia --startup-file=no run.jl
+```
+
+The entry point loads `peru-climate-roads/data/` and writes the estimates to `results/`. For a data release extracted elsewhere, use `julia --startup-file=no run.jl "/path/to/peru-climate-roads/data"`. The archive’s SHA-256 digest is `115b19fdb15a257f13dece06da63cce7af4811edf7206f9a625575687b4c1de9`.
+
+The inputs cover 194 provinces and 20 crops. There are 2,037 observed producing province–crop pairs. The paving matrix represents the upgrade of approximately 9,708 km of unpaved national roads. All outputs are CSV files in [results](results).
+
+## Historical accounts
+
+- Domestic grower receipts equal observed farm-gate price times harvested output. Farm-gate prices are measured in soles per kilogram and quantities in millions of kilograms. Gross crop receipts go to the household in the producing province. Other nominal household income equals non-agricultural employment times the packaged value added per worker. This is an endowment-income model. Production inputs, labor reallocation and non-agricultural price changes would require additional equations.
+- National apparent domestic spending on a crop equals domestic grower receipts plus customs import value less farm-gate-equivalent export value. For exports, customs tonnage is valued at the national production-weighted domestic farm price. Customs and farm products can have different processing stages and margins. Imports enter as an outside supplier priced at the observed import unit value. Foreign expenditure on domestic exports stays fixed in soles. Shipments to or from the border use the lowest domestic cost to the Lima, Paita and Islay gateways. Two maize categories have no customs record and are modeled as domestic-only.
+- Household purchases appear for 16 crops. Their national domestic spending is allocated across provinces in proportion to observed household crop-expenditure shares times baseline household income, using the release's departmental share estimates. Within the modeled household basket, national crop expenditure proportions are common across provinces. This treats domestic absorption of these crops as household final use, including processed uses in farm-gate-equivalent terms. For alfalfa, cotton, starchy maize and hard yellow maize, domestic buyers' budgets are fixed in soles and allocated in proportion to provincial non-agricultural income. Producers of all 20 crops receive their model revenues. The outside good has price one.
+- Historical spending flows are inferred. Bilateral flows and provincial processing purchases are unobserved. For each crop, matrix balancing fits destination spending and supplier revenues. Within a destination, the baseline expenditure share of origin j is proportional to an origin-specific fitted weight times the bilateral delivered-cost multiplier raised to minus the sourcing exponent. The foreign buyer cannot purchase from the foreign supplier. This construction reproduces observed producer receipts and prices at the baseline by design.
+
+## Estimation and held-out prediction
+
+The sourcing exponent is the model's estimated behavioral parameter. For each province, crop and year, predicted spending per kilogram equals the reciprocal of the expenditure-share-weighted mean of inverse delivered origin prices. Estimation minimizes squared log errors against ENAHO purchase unit values. Crop-by-year intercepts absorb common retail markups and unit differences. Each included province–crop–year has at least ten purchase records and receives equal weight. Every fifth province in the ordered census roster is held out before fitting the exponent or intercepts. Output, roads and accounting margins are known for all provinces, so the holdout evaluates household price prediction conditional on those inputs.
+
+The fit uses spatial price variation. Local quality mix, retail margins, errors in the road matrix and the assumed destination margins can also affect that variation. The exponent is a model-based estimate. The crop-year-only comparison uses a mean log price estimated on the same training provinces. The sensitivity file recalibrates bilateral flows at each alternative exponent and solves both networks again.
+
+## Equilibrium and welfare
+
+For a crop with estimated sourcing exponent κ, historical expenditure share πᵢⱼ, proportional farm price p̂ⱼ and proportional iceberg cost d̂ᵢⱼ, new sourcing shares are proportional to πᵢⱼ (p̂ⱼ d̂ᵢⱼ)^(−κ). The within-crop substitution elasticity is 1 + κ. The consumer crop price index changes by the factor [Σⱼ πᵢⱼ (p̂ⱼ d̂ᵢⱼ)^(−κ)]^(−1/κ). The code uses the geometric-mean limit when κ equals zero.
+
+Inside the Julia solver, a Newton step clears each crop market at a given vector of incomes. Nominal sales by every domestic origin must equal the new farm price times its fixed endowment. An outer iteration reconciles each province's spending power with its outside income and new crop receipts. Household budget shares across crop composites and the outside good are fixed, while households can substitute across suppliers of each crop. The foreign supplier faces a fixed border price with elastic supply. Exogenous industrial and foreign buyers keep their nominal crop budgets.
+
+Provincial welfare is the change in nominal income divided by the change in the household cost-of-living index. National welfare is the exponential of the census-population-weighted average provincial log change, expressed as a percentage. The calculation gives the same weight to each resident within a province and uses a representative household there. It does not identify within-province gains by income group.
+
+## Read the outputs
+
+| File | Contents |
+|---|---|
+| [summary.csv](results/summary.csv) | Estimated elasticity, held-out fit, market-clearing diagnostics, national welfare and number of provinces gaining |
+| [province_welfare.csv](results/province_welfare.csv) | Population weights, nominal income, household prices and real income changes |
+| [farmgate_fit.csv](results/farmgate_fit.csv) | Observed, baseline and paved-road prices for every producing province–crop pair |
+| [crop_accounts.csv](results/crop_accounts.csv) | Receipts, imports, export valuation, absorption and household-basket coverage by crop |
+| [unit_value_fit.csv](results/unit_value_fit.csv) | Observed and predicted log purchase unit values and training/holdout designation |
+| [fit_profile.csv](results/fit_profile.csv) and [sensitivity.csv](results/sensitivity.csv) | Estimation objective across the search grid and welfare sensitivity to the sourcing response |
