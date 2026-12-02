@@ -1,6 +1,6 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[margin=0.94in]{geometry}
-\usepackage{lmodern,amsmath,booktabs,array}
+\usepackage{lmodern,amsmath,booktabs,array,graphicx}
 \usepackage[T1]{fontenc}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
@@ -100,8 +100,31 @@ Late, supplemented & PE-34E & 0.000777 & 124 & 59 & 54.19 \\
 
 Historically the PE-08B winner raises real income in 134 provinces. Substituting PE-38 raises it in 138. El Collao (Puno) moves from $-0.017\%$ to $+0.431\%$, while Rodríguez de Mendoza (Amazonas) moves from $+3.538\%$ to $+0.311\%$. Under late RCP8.5, the PE-34E substitute gives a larger gain than the winner in 59 provinces containing 54.19\% of the population under either yield series. Caylloma (Arequipa) gains about 0.79 percentage points from this switch. A majority living in provinces that prefer an alternative is consistent with a lower national return because the national objective also weighs the sizes of gains and losses.
 
+Figures~\ref{fig:swap38} and~\ref{fig:swap34e} locate those differences in all 194 provinces. Across the six future cases, one province ever changes the sign of its historical PE-38 comparison and two ever change the sign of their PE-34E comparison.
+
 \section{Scope of the result}
 Climate changes which sixth section meets a specified welfare floor. That finding depends on the tolerance, the candidate menu and projected harvests. The paired GAEZ v4 construction covers 71.5\% of historical harvested area and holds the remaining producing pairs at historical yields. The supplemented series uses transfers and weather proxies and holds barley neutral. The scenarios assign no likelihoods. Both capture trade adjustment at fixed harvests and omit migration, land reallocation and construction costs. Provincial figures refer to representative households. They cannot establish how many individuals within a province gain.
 
 {\small\textbf{Sources.} DeCarolis (2011), \href{https://doi.org/10.1016/j.eneco.2010.05.002}{Using modeling to generate alternatives (MGA) to expand our thinking on energy futures}. Sotelo (2020), \href{https://doi.org/10.1086/706859}{Domestic Trade Frictions and Agriculture}. Zhang (2026), \href{https://dl.tufts.edu/concern/pdfs/b8516346t}{\emph{Climate Change and the Local Value of Roads}}. FAO and IIASA (2021), \emph{Global Agro-Ecological Zones v4}. The accompanying Julia script exports the portfolio and provincial comparisons reported in the tables.}
+\clearpage
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{swap_PE-38.png}
+\caption{Provincial effects of substituting PE-38 for PE-08B.}\label{fig:swap38}
+\end{figure}
+\noindent\small
+The PE-38 portfolio produces a larger historical real-income gain in 68 provinces and a smaller one in 126. El Collao in Puno gains the most from the swap ($+0.448$ percentage points), and Rodríguez de Mendoza in Amazonas gives up the most ($-3.227$). Chincheros in Apurímac is the only sign change. Its difference moves from $-0.000195$ points historically to $+0.000039$ under late paired RCP8.5.
+
+The same five other roads appear in both portfolios. Each color compares the two real-income gains relative to existing roads under the same climate. The early projections cover 2011--2040 and the late projection covers 2070--2099. Absolute differences up to $10^{-8}$ percentage points are ties. There are none. Boundaries are the 194 historical model provinces in the project data release.
+
+\clearpage
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{swap_PE-34E.png}
+\caption{Provincial effects of substituting PE-34E for PE-08B.}\label{fig:swap34e}
+\end{figure}
+\noindent\small
+Historically the PE-34E portfolio delivers higher gains in 59 provinces and lower gains in 135. The same provinces fall on each side in both late RCP8.5 cases. In each of the four early cases, San Antonio de Putina in Puno moves from $-0.000572$ percentage points to between $+0.000169$ and $+0.000214$. Cañete in Lima also crosses zero under early supplemented RCP6.0, from $-0.000037$ to $+0.000007$ points.
+
+Both swaps give up about 3.2 percentage points in Rodríguez de Mendoza. The largest offsetting advantage of PE-34E is in Caylloma in Arequipa, which gains about 0.79--0.80 points in every case. PE-34E meets the national 99\% welfare floor only under late RCP8.5. The figure uses the same boundaries, color scale and numerical tie rule as Figure~\ref{fig:swap38}.
 \end{document}
