@@ -39,3 +39,19 @@ Every case counts the intersection across seven cases. Any case counts the union
 | Late RCP8.5 | Supplemented | PE-34E | 0.000777 | 124 | 59 | 54.19 |
 
 National loss is the decline from the winning portfolio in percentage points. Population is the share residing in provinces with a larger gain under the substitute. The historical PE-34E row shows the comparison even though that portfolio falls below the 99% floor.
+
+## Table A1. Spatial block bootstrap of the PE-08B ranking
+
+Each cell counts wins in 999 department-block resamples. Each draw uses the same fitted sourcing elasticity across climate cases. The first two columns of counts compare the three otherwise identical six-section portfolios.
+
+| Climate | Yield series | Beats PE-38 | Beats PE-34E | First of 3,920 | First of 6,839 |
+|---|---|---:|---:|---:|---:|
+| Historical | Common | 999 | 999 | 999 | 999 |
+| Early RCP2.6 | Paired | 999 | 999 | 999 | 999 |
+| Early RCP6.0 | Paired | 999 | 999 | 999 | 999 |
+| Late RCP8.5 | Paired | 999 | 998 | 998 | 998 |
+| Early RCP2.6 | Supplemented | 999 | 999 | 999 | 999 |
+| Early RCP6.0 | Supplemented | 999 | 999 | 999 | 999 |
+| Late RCP8.5 | Supplemented | 999 | 999 | 999 | 999 |
+
+The head-to-head comparisons use direct equilibrium solutions. For the full menus, Julia screens portfolios by interpolated welfare gaps and directly solves the close contenders at each fitted exponent. [Numerical checks](../results/block_bootstrap/grid_checks.csv) · [Welfare-gap percentiles](../results/block_bootstrap/summary.csv) · [Replication](../results/block_bootstrap/README.md)

@@ -16,7 +16,7 @@
 {\small Working paper \hspace{5pt}$\cdot$\hspace{5pt} December 2026}
 \end{center}
 
-\textbf{Abstract.} Peru can pave 1,000 km from a menu of 13 national-road sections. Which sections must it include to retain 99\% of the largest modeled household real-income gain? Across historical and projected climates, five sections appear in every qualifying portfolio. The highest-return sixth section is always the same. One substitute qualifies in all seven climate and yield cases and another qualifies under late RCP8.5. Historically, using the all-climate substitute lowers the national gain by 0.000742 percentage points. It changes El Collao's outcome from a small loss to a gain and reduces the gain in Rodríguez de Mendoza by 3.23 percentage points.
+\textbf{Abstract.} Peru can pave 1,000 km from a menu of 13 national-road sections. Which sections must it include to retain 99\% of the largest modeled household real-income gain? Across historical and projected climates, five sections appear in every qualifying portfolio. At the fitted elasticity PE-08B is the highest-return sixth section in every case. One substitute qualifies in all seven climate and yield cases and another qualifies under late RCP8.5. Historically, using the all-climate substitute lowers the national gain by 0.000742 percentage points. It changes El Collao's outcome from a small loss to a gain and reduces the gain in Rodríguez de Mendoza by 3.23 percentage points.
 
 \section{The investment decision}
 A national ranking names a preferred road bundle. A planner facing a delay on one road also needs to know which substitute would preserve most of the return and who would bear the difference. I study that choice by adapting the near-optimal alternatives approach used in energy planning by DeCarolis (2011). The menu here is small enough to evaluate every feasible combination and identify every qualifying substitute.
@@ -103,6 +103,7 @@ Historically the PE-08B winner raises real income in 134 provinces. Substituting
 Figures~\ref{fig:swap38} and~\ref{fig:swap34e} locate those differences in all 194 provinces. Across the six future cases, one province ever changes the sign of its historical PE-38 comparison and two ever change the sign of their PE-34E comparison.
 
 \section{Scope of the result}
+Appendix~\ref{sec:bootstrap} tests how often the road ranking survives resampling of the regional price observations used to fit the sourcing elasticity.
 Climate changes which sixth section meets a specified welfare floor. That finding depends on the tolerance, the candidate menu and projected harvests. The paired GAEZ v4 construction covers 71.5\% of historical harvested area and holds the remaining producing pairs at historical yields. The supplemented series uses transfers and weather proxies and holds barley neutral. The scenarios assign no likelihoods. Both capture trade adjustment at fixed harvests and omit migration, land reallocation and construction costs. Provincial figures refer to representative households. They cannot establish how many individuals within a province gain.
 
 {\small\textbf{Sources.} DeCarolis (2011), \href{https://doi.org/10.1016/j.eneco.2010.05.002}{Using modeling to generate alternatives (MGA) to expand our thinking on energy futures}. Sotelo (2020), \href{https://doi.org/10.1086/706859}{Domestic Trade Frictions and Agriculture}. Zhang (2026), \href{https://dl.tufts.edu/concern/pdfs/b8516346t}{\emph{Climate Change and the Local Value of Roads}}. FAO and IIASA (2021), \emph{Global Agro-Ecological Zones v4}. The accompanying Julia script exports the portfolio and provincial comparisons reported in the tables.}
@@ -127,4 +128,33 @@ The same five other roads appear in both portfolios. Each color compares the two
 Historically the PE-34E portfolio delivers higher gains in 59 provinces and lower gains in 135. The same provinces fall on each side in both late RCP8.5 cases. In each of the four early cases, San Antonio de Putina in Puno moves from $-0.000572$ percentage points to between $+0.000169$ and $+0.000214$. Cañete in Lima also crosses zero under early supplemented RCP6.0, from $-0.000037$ to $+0.000007$ points.
 
 Both swaps give up about 3.2 percentage points in Rodríguez de Mendoza. The largest offsetting advantage of PE-34E is in Caylloma in Arequipa, which gains about 0.79--0.80 points in every case. PE-34E meets the national 99\% welfare floor only under late RCP8.5. The figure uses the same boundaries, color scale and numerical tie rule as Figure~\ref{fig:swap38}.
+
+\clearpage
+\normalsize
+\appendix
+\section{How much does the elasticity estimate affect the ranking?}\label{sec:bootstrap}
+The ranking at the fitted elasticity answers the planning question for one calibration. To assess its sensitivity to the price sample, I draw 24 departments with replacement 999 times (seed 20261201). Each selected department contributes all its training province--crop--year price records once per selection. This preserves dependence within departments across crops and years. The original training set contains 5,354 eligible prices in 154 provinces. Held-out prices stay out of every fit.
+
+For each draw I rebalance historical origin sales and destination spending at each trial sourcing exponent, refit the crop--year price intercepts, and minimize the original squared log-price error under the draw weights. The unweighted fit reproduces the substitution elasticity $\sigma=1+\kappa=2.65738$. Its bootstrap median is 2.661 and its 2.5th and 97.5th percentiles are 2.046 and 5.441. All seven climate and yield cases use the same draw. Each portfolio is compared with existing roads at that case's harvest and draw-specific calibration.
+
+\tabletitle{Table A1. Draws in which the PE-08B portfolio wins, out of 999}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Head-to-head wins} & \multicolumn{2}{c}{First in menu} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Climate & Yield series & vs.\ PE-38 & vs.\ PE-34E & 13 sections & 14 sections \\
+\midrule
+\input bootstrap_table.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+\tabnote{Each head-to-head comparison replaces only the sixth section. A win requires a welfare margin greater than $10^{-8}$ percentage points. The main and pilot menus contain 3,920 and 6,839 feasible portfolios.}
+
+Historically the middle 95\% of the PE-08B advantage is 0.000390--0.000801 percentage points over PE-38 and 0.000515--0.001682 over PE-34E. In draw 821, the lowest fitted elasticity (1.655), PE-34E wins by 0.000009 points under late RCP8.5 with paired yields. The same switch determines first place in both candidate menus.
+
+I solve the three named portfolios directly at all 826 distinct fitted exponents. To rank the full menus, I solve all portfolios at nine exponent values and interpolate welfare gaps to PE-08B between them. I then solve close competitors at each draw's fitted exponent. The screening window is at least four times the largest error observed when an interior grid point is omitted, subject to a 0.00001-point floor. Two additional full-menu solves at off-grid draws check the winner and runner-up in both menus under every case. Full-menu ranks between grid points depend on the screen. The published code reports its errors.
+
+The resampling treats departments as independent blocks. Residual price dependence across neighboring departments can affect the dispersion. Road costs, yield scenarios, economic margins and the 1,000 km budget are fixed. These frequencies measure sensitivity to the regional price sample under those assumptions. The block resampling follows the pairs-cluster approach in \href{https://www.nber.org/papers/t0344}{Cameron, Gelbach and Miller (2008)}.
 \end{document}
+
