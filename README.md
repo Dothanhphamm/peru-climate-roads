@@ -2,6 +2,12 @@
 
 This independent spatial exchange model estimates how paving changes the purchasing power of Peruvian households over a period short enough to treat the crop harvest as fixed. Growers sell to different places as transport costs and farm-gate prices change. The historical and paved networks use the same quantities, demand parameters, outside incomes and border conditions. The calculation measures gross household benefits before construction or maintenance costs.
 
+## Parameter sources and consequences
+
+The road costs come from Sotelo’s Peruvian network calibration, also reported in Zhang’s Equation 9. The unpaved-distance weight **11.548** determines shortest paths. The freight intercept **−0.104** and distance exponent **0.473** convert those distances into shipping costs. This study follows Zhang’s three port gateways and his comparison of the paving gain across historical and future climates. It reconstructs the yield shocks and estimates its own within-crop sourcing exponent **1.65738** from household purchase prices. The implied substitution elasticity is **2.65738**. The historical nationwide gain of **0.3378%** and the six-section portfolio are outputs of this study’s fixed-harvest model.
+
+In the wholesale-price study, inherited routing assumptions enter the **−8.58%** exposure contrast through estimated route dependence. The **+15.60%** fixed-basket change is calculated directly from observed prices and pre-event tonnes. Zhang’s **0.773** land-regression coefficient serves as a replication benchmark only. [Parameter-by-parameter methods and sensitivity](closures/MODEL.md#parameter-provenance) · [Sotelo (2020)](https://doi.org/10.1086/706859) · [Zhang, *Climate Change and the Local Value of Roads*](https://dl.tufts.edu/concern/pdfs/b8516346t)
+
 ## Results
 
 Upgrading approximately 9,708 km of unpaved national roads raises population-weighted household real income by **0.338%** in the model. Real income rises in **149 of Peru’s 194 model provinces**. Lower household prices account for most of the national gain. The population-weighted change in log nominal income is +0.061 percentage points, and the change in the log household price index is −0.276 percentage points. [Provincial estimates](results/province_welfare.csv)
