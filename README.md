@@ -10,9 +10,50 @@ The estimated elasticity of substitution across suppliers of the same crop is **
 
 Recalibrating the model at substitution elasticities of 2 and 5 gives national gains of **0.326%** and **0.347%**, respectively. These values describe sensitivity to the sourcing assumption. [Sensitivity calculations](results/sensitivity.csv)
 
+## Thirteen sections and the PE-1SC sensitivity
+
+The main analysis includes every verified continuous, unbranched national-road section at least 100 km long. Each section uses at least 10% of the 1,000 km allowance. The 13 sections span 12 routes and total **2,032.533 km**. The sensitivity adds the **91.459 km PE-1SC** pilot as an optional fourteenth section, bringing the total to **2,123.992 km**. The separate 95.970 km PE-28B section fails the common cutoff in both designs. The 156.561 km section on PE-28B qualifies. [Candidate sections](results/section_portfolios/candidates.csv) · [Inventory matches](results/section_portfolios/features.csv) · [Screening decisions](results/section_portfolios/screen.csv)
+
+Julia maximizes the census-population-weighted change in household real income relative to existing roads under the same climate. The 1,000 km cap covers **49.2%** of the main candidate mileage, compared with **81.5%** in the earlier seven-section experiment. There are **3,920** feasible main portfolios and **6,839** in the sensitivity, including the option to pave nothing. Each distinct portfolio is routed jointly and evaluated once per case. [All feasible combinations](results/section_portfolios/plans.csv) · [All 47,873 welfare evaluations](results/section_portfolios/scores.csv)
+
+**The same sections win in both designs, historically and in all six climate and yield cases.** The winning portfolio uses **936.881 km**, leaving **63.119 km**. The source inventory identifies its sections as **PE-02B_36, PE-06A_103, PE-08B_22, PE-26_2155, PE-5NC_4972, PE-5N_4839**. The suffix identifies the smallest original road feature ID in each section.
+
+| Climate | National gain, paired yields | National gain, supplemented yields |
+|---|---:|---:|
+| Historical, common baseline | 0.080798% | 0.080798% |
+| RCP2.6, 2011–2040 | 0.080766% | 0.080584% |
+| RCP6.0, 2011–2040 | 0.080842% | 0.080458% |
+| RCP8.5, 2070–2099 | 0.079714% | 0.078796% |
+
+Each estimate applies to both candidate sets. PE-1SC measures 91.459 km, so the winning portfolio's remaining 63.119 km cannot accommodate it. The best historical portfolio that includes PE-1SC replaces the 134.724 km PE-08B section (feature 22) and yields **0.079588%**, a reduction of **0.001211 percentage points**. [Winners, runners-up and best portfolios containing PE-1SC](results/section_portfolios/winners.csv)
+
+Expanding the original seven-section menu raises the best historical gain from **0.019536% to 0.080798%** under the same cap. The separate national experiment, paving all **9,708 km**, gives **0.337784%** historically. All estimates measure gross household benefits before construction and maintenance costs. [Design comparison and full-network benchmarks by climate](results/section_portfolios/comparison.csv)
+
+### Reproduce the expanded search
+
+Use the existing v1.0.0 release, the project’s Python dependencies with Numba, and Julia. The routing step writes packed symmetric province matrices to a local cache. The Julia solver clears all crop markets jointly across climate cases and rechecks each winner and runner-up with the original Newton solver. Across the 840 overlapping seven-section scores, the largest difference is 3.3e-10 percentage points. The direct full-graph Dijkstra checks reproduce all 37,636 entries of each benchmarked matrix. [Solver verification](results/section_portfolios/solver_checks.csv) · [Routing verification](results/section_portfolios/routing_checks.csv)
+
+```sh
+python3 section_roads.py peru-climate-roads section-cache
+julia -t 3 --startup-file=no section_search.jl peru-climate-roads/data section-cache
+python3 section_roads.py peru-climate-roads section-cache --check-winners
+```
+
+Use the optional `--source "/path/to/Replication/input/final_arcs3.dta"` on the first command to rebuild the crosswalk from the raw inventory and its companion `pr_ccpp.dta`.
+
+## Empirical tests for the paving results
+
+**What the data already test.** In the 2008–2011 ENAHO price holdout, the model lowers root mean squared log-price error from 0.2801 to 0.2585 across 1,170 province–crop–year observations. Grouping those same observations first, the model lowers error in **20 of 37 provinces** and **11 of 14 crops** represented in the holdout. This checks geographic price prediction. The effects of completed paving projects still need an external test. [Observed and predicted unit values](results/unit_value_fit.csv)
+
+| Research question | Proposed test | What to report |
+|---|---|---|
+| How much evidence favors these six roads? | The two leading historical portfolios share five sections. Choosing PE-08B (feature 22) over PE-38 (feature 3253) raises national welfare by only 0.000742 percentage points. Refit the sourcing response on geographic blocks of the estimation data, carry crop-shock uncertainty jointly across provinces, and rerank every feasible portfolio under the same draws across climates. | How often each road and portfolio wins, the distribution of the welfare gap between the two fixed portfolios, and the welfare forgone by choosing the historical winner before climate is known. [Portfolio rankings](results/section_portfolios/winners.csv) |
+| Did real paving bring food markets closer together? | Find completed upgrades with documented dates when traffic could use the paved road. Identify exposed market pairs from routes on the pre-upgrade network. For the same crop, grade and month, compare the absolute gap in log prices before and after opening with gaps for comparable, not-yet-exposed pairs. Screen controls for network spillovers. | Plot trends before opening, run placebo dates, allow for shared road exposure in the uncertainty estimates, and compare the observed change with the model prediction for the same roads, markets and price measure. First establish which corridors have overlapping price histories and verifiable dates. [INFOBRAS works registry](https://www.gob.pe/institucion/contraloria/pages/10795-conocer-el-estado-de-las-obras-publicas-en-todo-el-peru-infobras) · [MIDAGRI market prices](https://www.gob.pe/institucion/midagri/informes-publicaciones/1211-boletin-de-precios-diarios-de-alimentos) · [Staggered difference-in-differences](https://doi.org/10.1016/j.jeconom.2020.12.001) |
+| Does paving change who bears a bad harvest? | Extend the opening study with crop-specific growing-season weather shocks in supplying provinces. Define exposure from pre-opening sourcing patterns. Compare consumer basket prices and producer receipts separately in exposed and comparison places. | Estimate the change in sensitivity to historical shocks after paving. Compare the direction with the Julia predictions for those shocks. Report the crops and places observed on each side of the market. Long-run climate scenarios remain projections. |
+
 ## Paving portfolios under a 1,000 km limit
 
-**The same five corridor sections win under historical climate and all three future scenarios.** Together they use **978.268 km**, leaving **21.732 km**. Julia ranked every one of the **120 feasible combinations** of seven matched sections, including the existing network. The objective is the census-population-weighted change in household real income within each climate. The distance cap applies to indivisible sections. The result is an exact optimum for this candidate set. [Winners and runners-up](results/portfolio_winners.csv) · [All 840 portfolio and climate evaluations](results/portfolio_scores.csv)
+In the earlier seven-section experiment, **the same five corridor sections win under historical climate and all three future scenarios.** Together they use **978.268 km**, leaving **21.732 km**. Julia ranked every one of the **120 feasible combinations** of seven matched sections, including the existing network. The objective is the census-population-weighted change in household real income within each climate. The distance cap applies to indivisible sections. The result is an exact optimum for this candidate set. [Winners and runners-up](results/portfolio_winners.csv) · [All 840 portfolio and climate evaluations](results/portfolio_scores.csv)
 
 | National route | District capitals nearest the two source endpoints | Paving km | Selected |
 |---|---|---:|:---:|

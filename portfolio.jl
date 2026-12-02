@@ -111,5 +111,7 @@ function portfolios(root, cache)
     foreach(println,winners)
 end
 
-length(ARGS) == 2 || error("Usage: julia portfolio.jl RELEASE/data ROUTING_CACHE")
-portfolios(abspath(ARGS[1]),abspath(ARGS[2]))
+if abspath(PROGRAM_FILE) == @__FILE__
+    length(ARGS) == 2 || error("Usage: julia portfolio.jl RELEASE/data ROUTING_CACHE")
+    portfolios(abspath(ARGS[1]),abspath(ARGS[2]))
+end

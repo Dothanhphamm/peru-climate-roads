@@ -25,7 +25,7 @@ def road_graphs(inputs):
     return load("baseline"), load("pave")
 
 
-def screen(source, inputs, base, full):
+def screen(source, inputs, base, full, minimum_m=MIN_CHAIN_M, audit_path=None):
     hashes = json.loads((inputs / "networks/source_hashes.json").read_text())
     assert hashlib.sha256(source.read_bytes()).hexdigest() == hashes["input/final_arcs3.dta"]
     raw = pd.read_stata(source, convert_categoricals=False)
@@ -88,7 +88,7 @@ def screen(source, inputs, base, full):
                     verified = False
                     break
             pilot = set(part.index) == pilot_ids
-            include = bool(simple and verified and len(roads) and (length >= MIN_CHAIN_M or pilot))
+            include = bool(simple and verified and len(roads) and (length >= minimum_m or pilot))
             tips = sorted(degrees[degrees.eq(1)].index) if include else []
             audit.append(dict(corridor=key, route=route, length_m=length, features=len(part),
                               end_a_nearest_district=nearest(tips[0]) if tips else "",
@@ -99,7 +99,7 @@ def screen(source, inputs, base, full):
                 selected.append(part.drop(columns=["e1", "e2"]).assign(corridor=key))
     audit = pd.DataFrame(audit).sort_values("corridor")
     assert audit.features.sum() == len(eligible) and audit.length_m.sum() == eligible.length_met.sum()
-    audit.to_csv(OUT / "portfolio_screen.csv", index=False)
+    audit.to_csv(audit_path if audit_path is not None else OUT / "portfolio_screen.csv", index=False)
     return pd.concat(selected).sort_values(["corridor", "orig_fid"]).reset_index()
 
 
