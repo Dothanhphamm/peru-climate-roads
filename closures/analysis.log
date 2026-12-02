@@ -1,0 +1,933 @@
+StataNow 19.5 SE
+. do las_lomas.do 
+
+. * Run from the closures directory: do las_lomas.do
+. version 17
+
+. clear all
+
+. set more off
+
+. set type double
+
+. 
+. * 1. Match recorded arrivals with network-based potential exposure by origin.
+. import delimited using origin_exposure.csv, clear varnames(1) encoding(utf8)
+(4 vars, 24 obs)
+
+. keep department route_share
+
+. isid department
+
+. tempfile routes origins weights volumes rain exposure paired results slopes b
+> ulletin origin_rain
+
+. save `routes'
+file <temporary-file> saved
+    as .dta format
+
+. import delimited using shipments.csv, clear varnames(1) encoding(utf8)
+(4 vars, 6,210 obs)
+
+. gen day = daily(date,"YMD")
+
+. format day %td
+
+. isid day department variety
+
+. assert tonnes >= 0 & !missing(tonnes,day)
+
+. merge m:1 department using `routes', keep(master match)
+(variable department was str12, now str13 to accommodate using data's values)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             6,210  (_merge==3)
+    -----------------------------------------
+
+. assert _merge==3 & !missing(route_share)
+
+. drop _merge date
+
+. save `origins'
+file <temporary-file> saved
+    as .dta format
+
+. 
+. * Require a full calendar month for every reported department-variety series.
+. gen month_id=mofd(day)
+
+. bysort variety department month_id: assert _N==dofm(month_id+1)-dofm(month_id
+> )
+
+. drop month_id
+
+. preserve
+
+. collapse (sum) origin_t=tonnes, by(day variety)
+
+. tempfile origin_totals
+
+. save `origin_totals'
+file <temporary-file> saved
+    as .dta format
+
+. import delimited using daily_market_volumes.csv, clear varnames(1)
+(encoding automatically selected: ISO-8859-1)
+(5 vars, 795 obs)
+
+. gen day=daily(date,"YMD")
+
+. isid variety day
+
+. assert _N==159*5
+
+. assert inrange(listed,0,1) & (listed==!missing(daily_table_t))
+
+. merge 1:1 variety day using `origin_totals', keep(master match)
+(variable variety was str9, now str11 to accommodate using data's values)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               795  (_merge==3)
+    -----------------------------------------
+
+. assert _merge==3 & !missing(origin_t)
+
+. assert daily_table_t==origin_t if listed
+
+. assert origin_t==0 if !listed
+
+. keep date variety origin_t daily_table_t listed
+
+. export delimited using volume_reconciliation.csv, replace
+(file volume_reconciliation.csv not found)
+file volume_reconciliation.csv saved
+
+. restore
+
+. 
+. * 2. Freeze variety sourcing weights before the first 2025 outcome date.
+. keep if inrange(day,td(01dec2024),td(14jan2025))
+(4,863 observations deleted)
+
+. gen tonnes_dec=tonnes*(month(day)==12)
+
+. gen tonnes_jan=tonnes*(month(day)==1)
+
+. collapse (sum) tonnes tonnes_dec tonnes_jan, by(variety department route_shar
+> e)
+
+. bys variety: egen pre_tonnes = total(tonnes)
+
+. keep if pre_tonnes>0
+(1 observation deleted)
+
+. gen share = tonnes/pre_tonnes
+
+. gen weighted_route = share*route_share
+
+. bys variety: egen exposure = total(weighted_route)
+
+. foreach month in dec jan {
+  2.     bys variety: egen total_`month'=total(tonnes_`month')
+  3.     gen part_`month'=tonnes_`month'*route_share/total_`month'
+  4.     bys variety: egen dose_`month'=total(part_`month')
+  5.     assert total_`month'>0
+  6. }
+
+. keep variety department share pre_tonnes exposure dose_dec dose_jan
+
+. save `weights'
+file <temporary-file> saved
+    as .dta format
+
+. preserve
+
+. bys variety: keep if _n==1
+(29 observations deleted)
+
+. keep variety exposure pre_tonnes dose_dec dose_jan
+
+. sort exposure
+
+. quietly summarize exposure
+
+. scalar exposure_low = r(min)
+
+. scalar exposure_spread = r(max)-r(min)
+
+. gen dose = (exposure-scalar(exposure_low))/scalar(exposure_spread)
+
+. assert inrange(dose,0,1.0000001)
+
+. export delimited using variety_exposure.csv, replace
+file variety_exposure.csv saved
+
+. save `exposure'
+file <temporary-file> saved
+    as .dta format
+
+. restore
+
+. 
+. * 3. Fixed-origin-weight rainfall and daily variety totals.
+. import delimited using origin_rain.csv, clear varnames(1) encoding(utf8)
+(4 vars, 1,749 obs)
+
+. gen day=daily(date,"YMD")
+
+. keep if !missing(rain7_mm)
+(132 observations deleted)
+
+. keep department day rain7_mm
+
+. isid department day
+
+. save `origin_rain'
+file <temporary-file> saved
+    as .dta format
+
+. joinby department using `weights'
+
+. gen contribution=rain7_mm*share
+
+. collapse (sum) rain7=contribution weightsum=share, by(variety day)
+
+. assert abs(weightsum-1)<1e-8
+
+. drop weightsum
+
+. save `rain'
+file <temporary-file> saved
+    as .dta format
+
+. use `origins', clear
+
+. collapse (sum) tonnes, by(day variety)
+
+. merge m:1 variety using `exposure', keep(match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,060  
+    -----------------------------------------
+
+. keep if year(day)==2025 | year(day)==2024 & month(day)<=3
+(155 observations deleted)
+
+. merge 1:1 variety day using `rain', keep(master match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           170
+        from master                       170  
+        from using                          0  
+
+    Matched                               735  
+    -----------------------------------------
+
+. save `volumes'
+file <temporary-file> saved
+    as .dta format
+
+. import delimited using prices.csv, clear varnames(1) encoding(utf8)
+(3 vars, 728 obs)
+
+. gen day=daily(date,"YMD")
+
+. isid variety day
+
+. keep variety day soles_kg
+
+. assert soles_kg>0 & !missing(soles_kg)
+
+. rename soles_kg bulletin_kg
+
+. save `bulletin'
+file <temporary-file> saved
+    as .dta format
+
+. import delimited using market_prices.csv, clear varnames(1) encoding(utf8)
+(5 vars, 565 obs)
+
+. gen day=daily(date,"YMD")
+
+. isid variety day
+
+. assert min_kg>0 & inrange(market_kg,min_kg,max_kg)
+
+. keep variety day market_kg
+
+. merge 1:1 variety day using `volumes', keep(match using) nogen
+(variable variety was str9, now str11 to accommodate using data's values)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           340
+        from master                         0  
+        from using                        340  
+
+    Matched                               565  
+    -----------------------------------------
+
+. merge 1:1 variety day using `bulletin', keep(master match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           450
+        from master                       450  
+        from using                          0  
+
+    Matched                               455  
+    -----------------------------------------
+
+. format day %td
+
+. local event=td(12feb2025)
+
+. gen yr=year(day)
+
+. gen rel=day-(`event'-364*(yr==2024))
+
+. keep if inrange(rel,-28,28)
+(335 observations deleted)
+
+. isid yr rel variety
+
+. assert _N==570
+
+. assert !missing(tonnes, rain7, exposure) & tonnes>=0
+
+. bysort yr rel: assert _N==5
+
+. label variable market_kg "EMMSA reported mean price (soles/kg)"
+
+. label variable bulletin_kg "MIDAGRI daily issue, current price (soles/kg)"
+
+. label variable tonnes "EMMSA arrivals at GMML, tonnes"
+
+. label variable exposure "Predicted pre-event route-dependent supply share"
+
+. label variable rain7 "Pre-sourcing-weighted 7-day rainfall (mm)"
+
+. order day yr rel variety market_kg bulletin_kg tonnes exposure dose rain7 pre
+> _tonnes
+
+. sort day variety
+
+. save analysis_panel.dta, replace
+file analysis_panel.dta saved
+
+. export delimited using analysis_panel.csv, replace
+file analysis_panel.csv saved
+
+. 
+. * 4. Pair each observation with the same variety and weekday 52 weeks earlier
+> .
+. preserve
+
+. keep if inrange(rel,-14,-1) | inrange(rel,1,6)
+(370 observations deleted)
+
+. gen event_window=rel>0
+
+. collapse (mean) market_kg bulletin_kg tonnes (count) n_price=market_kg n_bull
+> etin=bulletin_kg n_arrivals=tonnes, by(yr variety event_window)
+
+. export delimited using observed_means.csv, replace
+file observed_means.csv saved
+
+. restore
+
+. * Sunday quotes repeat Saturday for 15 of the 16 Sundays across the two years
+> .
+. * Keep published Sundays in the panel and as an all-calendar-day sensitivity.
+. gen lpall=ln(market_kg)
+(5 missing values generated)
+
+. gen lp=ln(market_kg) if dow(day)!=0
+(85 missing values generated)
+
+. gen lb=ln(bulletin_kg)
+(155 missing values generated)
+
+. gen lq=ln(1+tonnes)
+
+. keep rel variety yr lp lpall lb lq rain7 tonnes dose dose_dec dose_jan pre_to
+> nnes
+
+. reshape wide lp lpall lb lq rain7 tonnes, i(rel variety) j(yr)
+(j = 2024 2025)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations              570   ->   285         
+Number of variables                  13   ->   18          
+j variable (2 values)                yr   ->   (dropped)
+xij variables:
+                                     lp   ->   lp2024 lp2025
+                                  lpall   ->   lpall2024 lpall2025
+                                     lb   ->   lb2024 lb2025
+                                     lq   ->   lq2024 lq2025
+                                  rain7   ->   rain72024 rain72025
+                                 tonnes   ->   tonnes2024 tonnes2025
+-----------------------------------------------------------------------------
+
+. gen price=lp2025-lp2024
+(45 missing values generated)
+
+. gen calendar=lpall2025-lpall2024
+(5 missing values generated)
+
+. gen bulletin=lb2025-lb2024
+(80 missing values generated)
+
+. gen volume=lq2025-lq2024
+
+. gen rain=rain72025-rain72024
+
+. isid variety rel
+
+. save `paired'
+file <temporary-file> saved
+    as .dta format
+
+. 
+. * 5. One exposure slope per date. Differencing daily slopes between periods
+. * removes fixed variety differences and common daily market shocks. Keep the
+. * same varieties on every included date. Each contrast spans the observed exp
+> osure range in that sample.
+. local first=1
+
+. foreach outcome in price bulletin calendar volume {
+  2.     foreach sample in all omit_peruanita omit_unica omit_canchan omit_huay
+> ro omit_yungay december january {
+  3.         if "`outcome'"!="price" & inlist("`sample'","omit_canchan","omit_h
+> uayro","omit_yungay","december","january") continue
+  4.         use `paired', clear
+  5.         if "`outcome'"=="calendar" & "`sample'"!="all" continue
+  6.         if substr("`sample'",1,5)=="omit_" drop if variety==substr("`sampl
+> e'",6,.)
+  7.         if "`sample'"=="december" replace dose=dose_dec
+  8.         if "`sample'"=="january" replace dose=dose_jan
+  9.         quietly summarize dose
+ 10.         scalar low_dose=r(min)
+ 11.         scalar span=r(max)-r(min)
+ 12.         replace dose=(dose-scalar(low_dose))/scalar(span)
+ 13.         drop if missing(`outcome')
+ 14.         local nvar=cond(substr("`sample'",1,5)=="omit_",4,5)
+ 15.         bysort rel: keep if _N==`nvar'
+ 16.         * OLS slope with an intercept for each day, using the same rows fo
+> r rain.
+.         by rel: egen mean_dose=mean(dose)
+ 17.         gen x=dose-mean_dose
+ 18.         gen xsq=x^2
+ 19.         gen xy=x*`outcome'
+ 20.         gen xr=x*rain
+ 21.         collapse (sum) xsq xy xr, by(rel)
+ 22.         assert xsq>0
+ 23.         gen gradient=xy/xsq
+ 24.         gen rain_grad=xr/xsq
+ 25.         keep rel gradient rain_grad
+ 26.         gen str16 sample="`sample'"
+ 27.         gen str8 outcome="`outcome'"
+ 28.         if !`first' append using `slopes'
+ 29.         save `slopes', replace
+ 30.         local first=0
+ 31.     }
+ 32. }
+(0 real changes made)
+(45 observations deleted)
+(0 observations deleted)
+(file <temporary-file> not
+    found)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(171 real changes made)
+(36 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(171 real changes made)
+(36 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(0 real changes made)
+(36 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(0 real changes made)
+(36 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(0 real changes made)
+(36 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(285 real changes made)
+(228 real changes made)
+(45 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(285 real changes made)
+(285 real changes made)
+(45 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(0 real changes made)
+(80 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(171 real changes made)
+(64 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(171 real changes made)
+(64 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(0 real changes made)
+(5 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(0 real changes made)
+(0 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(171 real changes made)
+(0 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+(57 observations deleted)
+(171 real changes made)
+(0 observations deleted)
+(0 observations deleted)
+file <temporary-file> saved
+    as .dta format
+
+. * Within each variety, compare recorded shipments from origins with different
+. * potential route exposure. Require positive pre-sourcing and two complete wi
+> ndows.
+. use `origins', clear
+
+. merge m:1 variety department using `weights', keep(match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             5,824  
+    -----------------------------------------
+
+. keep if share>0
+(424 observations deleted)
+
+. gen yr=year(day)
+
+. gen rel=day-(`event'-364*(yr==2024))
+
+. keep if inrange(rel,-28,28)
+(2,599 observations deleted)
+
+. bys variety department: keep if _N==114
+(635 observations deleted)
+
+. keep variety department route_share yr rel tonnes day
+
+. merge m:1 department day using `origin_rain', keep(master match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             2,166  
+    -----------------------------------------
+
+. assert !missing(rain7_mm)
+
+. drop day
+
+. reshape wide tonnes rain7_mm, i(variety department rel) j(yr)
+(j = 2024 2025)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations            2,166   ->   1,083       
+Number of variables                   7   ->   8           
+j variable (2 values)                yr   ->   (dropped)
+xij variables:
+                                 tonnes   ->   tonnes2024 tonnes2025
+                               rain7_mm   ->   rain7_mm2024 rain7_mm2025
+-----------------------------------------------------------------------------
+
+. quietly summarize route_share
+
+. scalar origin_span=r(max)-r(min)
+
+. assert origin_span>0
+
+. bys rel variety: egen group_mean=mean(route_share)
+
+. gen x=(route_share-group_mean)/scalar(origin_span)
+
+. gen xy=x*(tonnes2025-tonnes2024)
+
+. gen xr=x*(rain7_mm2025-rain7_mm2024)
+
+. gen xx=x^2
+
+. preserve
+
+. keep if rel==0
+(1,064 observations deleted)
+
+. keep variety department route_share
+
+. sort variety department
+
+. export delimited using origin_sample.csv, replace
+file origin_sample.csv saved
+
+. restore
+
+. collapse (sum) xy xr xx, by(rel)
+
+. gen gradient=xy/xx
+
+. gen rain_grad=xr/xx
+
+. keep rel gradient rain_grad
+
+. gen str16 sample="all"
+
+. gen str8 outcome="origin_t"
+
+. append using `slopes'
+
+. save `slopes', replace
+file <temporary-file> saved
+    as .dta format
+
+. * Direct check of the quantity channel in physical tonnes across selected var
+> ieties.
+. use `paired', clear
+
+. collapse (sum) tonnes2025 tonnes2024 (mean) rain, by(rel)
+
+. gen gradient=tonnes2025-tonnes2024
+
+. rename rain rain_grad
+
+. gen str16 sample="all"
+
+. gen str8 outcome="tonnage"
+
+. append using `slopes'
+
+. save `slopes', replace
+file <temporary-file> saved
+    as .dta format
+
+. * Fixed pre-event tonnage weights give a descriptive five-variety price index
+> .
+. use `paired', clear
+
+. drop if missing(price)
+(45 observations deleted)
+
+. bys rel: keep if _N==5
+(0 observations deleted)
+
+. gen wp=price*pre_tonnes
+
+. gen bill25=exp(lp2025)*pre_tonnes
+
+. gen bill24=exp(lp2024)*pre_tonnes
+
+. gen wr=rain*pre_tonnes
+
+. collapse (sum) wp wr pre_tonnes bill25 bill24, by(rel)
+
+. gen gradient=wp/pre_tonnes
+
+. gen rain_grad=wr/pre_tonnes
+
+. gen str16 sample="all"
+
+. gen str8 outcome="basket"
+
+. expand 2, gen(fixed)
+(48 observations created)
+
+. replace gradient=ln(bill25/bill24) if fixed
+(48 real changes made)
+
+. replace outcome="fixed" if fixed
+(48 real changes made)
+
+. append using `slopes'
+
+. keep outcome sample rel gradient rain_grad
+
+. sort outcome sample rel
+
+. save `slopes', replace
+file <temporary-file> saved
+    as .dta format
+
+. export delimited using daily_gradients.csv, replace
+file daily_gradients.csv saved
+
+. 
+. * 6. Estimate the event window, pre-event placebo and two subsequent windows.
+. * Omit onset and reopening days because arrivals are recorded early in the mo
+> rning.
+. * HAC lags count observed market dates. Intervals describe time-series uncert
+> ainty
+. * within this single episode, conditional on the constructed exposure.
+. tempname handle
+
+. postfile `handle' str8 outcome str16 sample str16 model str16 period double b
+>  se lo hi int n_days n_window using `results'
+
+. foreach outcome in price bulletin calendar volume tonnage basket fixed origin
+> _t {
+  2.     foreach sample in all omit_peruanita omit_unica omit_canchan omit_huay
+> ro omit_yungay december january {
+  3.         if "`outcome'"!="price" & inlist("`sample'","omit_canchan","omit_h
+> uayro","omit_yungay","december","january") continue
+  4.         if inlist("`outcome'","basket","calendar","tonnage","origin_t","fi
+> xed") & "`sample'"!="all" continue
+  5.         use `slopes', clear
+  6.         keep if outcome=="`outcome'" & sample=="`sample'"
+  7.         sort rel
+  8.         gen t=_n
+  9.         tsset t
+ 10.         gen early=inrange(rel,-28,-15)
+ 11.         gen event=inrange(rel,1,6)
+ 12.         gen after1=inrange(rel,8,14)
+ 13.         gen after2=inrange(rel,15,28)
+ 14.         gen transition=inlist(rel,0,7)
+ 15.         foreach model in primary rain_control full_pre {
+ 16.             local covars early event after1 after2 transition
+ 17.             if "`model'"=="rain_control" local covars `covars' rain_grad
+ 18.             if "`model'"=="full_pre" local covars event after1 after2 tran
+> sition
+ 19.             quietly newey gradient `covars', lag(5)
+ 20.             foreach period in early event after1 after2 {
+ 21.                 if "`model'"=="full_pre" & "`period'"=="early" continue
+ 22.                 local crit=invttail(e(df_r),.025)
+ 23.                 quietly count if `period'==1 & e(sample)
+ 24.                 post `handle' ("`outcome'") ("`sample'") ("`model'") ("`pe
+> riod'") (_b[`period']) (_se[`period']) (_b[`period']-`crit'*_se[`period']) (_
+> b[`period']+`crit'*_se[`period']) (e(N)) (r(N))
+ 25.             }
+ 26.         }
+ 27.     }
+ 28. }
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(903 observations deleted)
+
+Time variable: t, 1 to 41
+        Delta: 1 unit
+(903 observations deleted)
+
+Time variable: t, 1 to 41
+        Delta: 1 unit
+(903 observations deleted)
+
+Time variable: t, 1 to 41
+        Delta: 1 unit
+(888 observations deleted)
+
+Time variable: t, 1 to 56
+        Delta: 1 unit
+(887 observations deleted)
+
+Time variable: t, 1 to 57
+        Delta: 1 unit
+(887 observations deleted)
+
+Time variable: t, 1 to 57
+        Delta: 1 unit
+(887 observations deleted)
+
+Time variable: t, 1 to 57
+        Delta: 1 unit
+(887 observations deleted)
+
+Time variable: t, 1 to 57
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(896 observations deleted)
+
+Time variable: t, 1 to 48
+        Delta: 1 unit
+(887 observations deleted)
+
+Time variable: t, 1 to 57
+        Delta: 1 unit
+
+. postclose `handle'
+
+. use `results', clear
+
+. isid outcome sample model period
+
+. foreach v in b lo hi {
+  2.     gen double pct_`v'=100*(exp(`v')-1) if !inlist(outcome,"tonnage","orig
+> in_t")
+  3. }
+(22 missing values generated)
+(22 missing values generated)
+(22 missing values generated)
+
+. export delimited using event_estimates.csv, replace
+file event_estimates.csv saved
+
+. format pct_* %9.2f
+
+. list outcome pct_b pct_lo pct_hi n_days n_window if model=="primary" & sample
+> =="all" & period=="event", noobs
+
+  +----------------------------------------------------------+
+  |  outcome    pct_b   pct_lo    pct_hi   n_days   n_window |
+  |----------------------------------------------------------|
+  |    price    -8.58   -12.92     -4.03       48          5 |
+  | bulletin   -14.70   -20.90     -8.02       41          4 |
+  | calendar    -8.51   -13.54     -3.18       56          6 |
+  |   volume   221.23   -46.00   1811.05       57          6 |
+  |  tonnage        .        .         .       57          6 |
+  |----------------------------------------------------------|
+  |   basket    17.31     9.54     25.62       48          5 |
+  |    fixed    15.60     8.72     22.92       48          5 |
+  | origin_t        .        .         .       57          6 |
+  +----------------------------------------------------------+
+
+. preserve
+
+. keep if sample=="all" & model=="primary" & inlist(outcome,"price","volume")
+(201 observations deleted)
+
+. gen x=cond(period=="early",1,cond(period=="event",2,cond(period=="after1",3,4
+> )))
+
+. gen y=100*b
+
+. gen l=100*lo
+
+. gen u=100*hi
+
+. twoway (rcap l u x,lcolor(navy)) (scatter y x,mcolor(navy)), by(outcome, cols
+> (1) yrescale note("Pointwise 95% HAC intervals. One regional disruption. Refe
+> rence = last 14 pre-event days.",size(vsmall))) xlabel(1 "Early pre" 2 "Disru
+> ption" 3 "Week after" 4 "Later weeks",labsize(small)) xtitle("") ytitle("Log 
+> points x 100") yline(0,lpattern(dash) lcolor(gs9)) legend(off) graphregion(co
+> lor(white)) name(closure_effects,replace)
+
+. graph export event_study.png, width(1600) replace
+file event_study.png written in PNG format
+
+. restore
+
+. keep if outcome=="price" & model=="primary" & period=="event" & !inlist(sampl
+> e,"december","january")
+(203 observations deleted)
+
+. gen row=.
+(6 missing values generated)
+
+. local row=1
+
+. foreach spec in all omit_unica omit_yungay omit_huayro omit_canchan omit_peru
+> anita {
+  2.     replace row=`row' if sample=="`spec'"
+  3.     local ++row
+  4. }
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+
+. isid row
+
+. twoway (rcap pct_lo pct_hi row, horizontal lcolor(navy)) ///
+>     (scatter row pct_b, mcolor(navy)), ///
+>     ylabel(1 "All five varieties" 2 "Omit Única" 3 "Omit Yungay" 4 "Omit Huay
+> ro" ///
+>     5 "Omit Canchan" 6 "Omit Peruanita", angle(horizontal) nogrid) ///
+>     yscale(reverse) ytitle("") xline(0, lpattern(dash) lcolor(gs8)) ///
+>     xlabel(-30(10)20, grid) xtitle("Relative price change (%)") ///
+>     title("Lima potato prices during the February road disruptions",size(meds
+> mall)) ///
+>     note("Each row spans the route-exposure range of its included varieties."
+>  ///
+>     "Pointwise 95% Newey–West intervals for this episode.",size(small)) ///
+>     legend(off) graphregion(color(white)) name(closure_sensitivity,replace)
+
+. graph export price_sensitivity.png, width(1500) replace
+file price_sensitivity.png written in PNG format
+
+. display "LAS_LOMAS_COMPLETE"
+LAS_LOMAS_COMPLETE
+
+. 
+end of do-file
