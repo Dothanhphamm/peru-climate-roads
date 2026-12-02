@@ -43,6 +43,8 @@ Use the optional `--source "/path/to/Replication/input/final_arcs3.dta"` on the 
 
 ## Empirical tests for the paving results
 
+**February 2025 road disruptions and Lima potato prices.** A fixed five-variety wholesale basket rose **15.60%** (95% interval **8.72% to 22.92%**) relative to the preceding fortnight after accounting for the weekday-matched change in 2024. The price contrast across route exposure was −8.58% and changed to +11.45% when Única was omitted. All 258 Las Lomas-exposed district routes also depended on two concurrently restricted PE-1S segments. The study measures associations during the regional disruption. [Regression table and standard errors](closures/treatment_effects.md) · [Econometric model and assumptions](closures/MODEL.md) · [Data, code and replication](closures/README.md)
+
 **What the data already test.** In the 2008–2011 ENAHO price holdout, the model lowers root mean squared log-price error from 0.2801 to 0.2585 across 1,170 province–crop–year observations. Grouping those same observations first, the model lowers error in **20 of 37 provinces** and **11 of 14 crops** represented in the holdout. This checks geographic price prediction. The effects of completed paving projects still need an external test. [Observed and predicted unit values](results/unit_value_fit.csv)
 
 | Research question | Proposed test | What to report |
