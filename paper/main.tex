@@ -1,0 +1,107 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{lmodern,amsmath,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\tabnote}[1]{{\small #1\par}}
+\newcommand{\tabletitle}[1]{\par\vspace{3pt}{\bfseries #1}\par}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Which roads can Peru substitute?\par}
+\vspace{4pt}
+{\large Near-optimal paving portfolios under climate change\par}
+{\small Working paper \hspace{5pt}$\cdot$\hspace{5pt} December 2026}
+\end{center}
+
+\textbf{Abstract.} Peru can pave 1,000 km from a menu of 13 national-road sections. Which sections must it include to retain 99\% of the largest modeled household real-income gain? Across historical and projected climates, five sections appear in every qualifying portfolio. The highest-return sixth section is always the same. One substitute qualifies in all seven climate and yield cases and another qualifies under late RCP8.5. Historically, using the all-climate substitute lowers the national gain by 0.000742 percentage points. It changes El Collao's outcome from a small loss to a gain and reduces the gain in Rodríguez de Mendoza by 3.23 percentage points.
+
+\section{The investment decision}
+A national ranking names a preferred road bundle. A planner facing a delay on one road also needs to know which substitute would preserve most of the return and who would bear the difference. I study that choice by adapting the near-optimal alternatives approach used in energy planning by DeCarolis (2011). The menu here is small enough to evaluate every feasible combination and identify every qualifying substitute.
+
+The 13 candidates comprise every verified, continuous, unbranched section of unpaved national road at least 100 km long in the screened inventory. They span 12 routes and total 2,032.533 km. Each section is indivisible. The cap admits 3,920 portfolios, including the existing network. Adding the previously studied 91.459 km PE-1SC section admits 6,839. The cap is measured in kilometres. Construction and maintenance costs would be needed to evaluate a monetary investment budget.
+
+\section{From roads and harvests to welfare}
+The historical model covers 194 provinces and 20 crops. It draws on Sotelo's (2020) road network and freight calibration, historical production and farm-gate prices, ENAHO household purchase prices, and census population weights. It follows Zhang's (2026) three port gateways and same-climate comparison of paved and existing roads. The short-run model estimates its own sourcing exponent of 1.65738 from purchase prices. Paving changes shortest paths, delivered costs, sourcing shares, farm prices and household purchasing power. Each crop's physical harvest in each producing province is fixed within a road comparison. Solving the full portfolio jointly allows two sections to serve the same trip.
+
+For each province $i$, let $u_{is}(P)$ be real income with portfolio $P$ under climate and yield case $s$, and let $w_i$ be its share of the census population. All gains use existing roads ($\emptyset$) under the same case as the reference. The national objective, in percent, is
+\[
+ G_s(P)=100\left[\exp\left(\sum_i w_i\log\frac{u_{is}(P)}{u_{is}(\emptyset)}\right)-1\right].
+\]
+
+\newpage
+\section{Which investments can the planner exchange?}
+For each candidate menu, let $G_s^*$ denote the best feasible gain. At retention level $t$, a portfolio qualifies if $G_s(P)\geq t G_s^*$. I use $t=0.99$ as a planning tolerance and vary it from 0.95 to 0.995. Historically, the 99\% rule permits a loss of 0.000808 percentage points of national real income. The rule applies to the incremental benefit of paving. The thresholds describe the planner's willingness to give up modeled gains and carry no statistical confidence level.
+
+The five sections in every 99\% portfolio are PE-02B (feature 36), PE-06A (103), PE-26 (2155), PE-5NC (4972), and PE-5N (4839). Together they use 802.157 km. The highest-return portfolio adds the 134.724 km PE-08B section (22), using 936.881 km. Replacing it with PE-38 (3253) uses 935.920 km. Replacing it with PE-34E (2947) uses 999.572 km.
+
+\tabletitle{Table 1. National returns to changing the sixth section}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& & Best gain & \multicolumn{2}{c}{Best gain retained (\%)} & Plans at \\
+\cmidrule(lr){4-5}
+Climate & Yield series & (\%) & PE-38 & PE-34E & 99\% \\
+\midrule
+Historical & Common & 0.080798 & 99.082 & 98.831 & 2 \\
+Early RCP2.6 & Paired & 0.080766 & 99.058 & 98.883 & 2 \\
+Early RCP6.0 & Paired & 0.080842 & 99.058 & 98.873 & 2 \\
+Late RCP8.5 & Paired & 0.079714 & 99.044 & 99.080 & 3 \\
+Early RCP2.6 & Supplemented & 0.080584 & 99.056 & 98.862 & 2 \\
+Early RCP6.0 & Supplemented & 0.080458 & 99.056 & 98.851 & 2 \\
+Late RCP8.5 & Supplemented & 0.078796 & 99.258 & 99.014 & 3 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\tabnote{The PE-08B portfolio retains 100\% in every row. Both candidate menus give the same entries. Early covers 2011--2040 and late covers 2070--2099 in the GAEZ data. Eligibility uses unrounded welfare. Inventory feature IDs distinguish sections on the same route.}
+
+The ranking of the two substitutes reverses across the late yield series. PE-34E ranks second with paired yields and third with supplemented yields. In the latter case it clears the 99\% floor by only 0.014 percentage points of the best gain retained. Tightening the floor to 99.5\% leaves only the winning portfolio in every case.
+
+\tabletitle{Table 2. How much choice survives all seven cases?}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{13 sections} & \multicolumn{2}{c}{14 sections with PE-1SC} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Minimum retained & Every case & Any case & Every case & Any case \\
+\midrule
+99.5\% & 1 & 1 & 1 & 1 \\
+99\%   & 2 & 3 & 2 & 3 \\
+98\%   & 10 & 11 & 11 & 12 \\
+95\%   & 41 & 41 & 60 & 61 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\tabnote{Each entry counts distinct portfolios. Every case denotes the intersection and any case the union. At 95\%, all 41 main-design portfolios contain PE-06A, PE-5NC, and PE-5N. The pilot first appears at 98\% among the four thresholds tested.}
+
+\newpage
+\section{Who gains when the planner switches roads?}
+Two portfolios close in national welfare can deliver different outcomes in the same province. I rerun the three portfolios in Table 1 in all seven cases using the original equilibrium solver. For each province I subtract the winning portfolio's percentage gain from the alternative's gain. A positive difference means the province does better with the substitute. Separately I count provinces that gain relative to leaving the roads as they are.
+
+\tabletitle{Table 3. Provincial consequences of replacing PE-08B}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+ & Sixth & National & Gain vs. & Better than & Population \\
+Case & section & loss (pp) & existing & winner & better off (\%) \\
+\midrule
+Historical & PE-38  & 0.000742 & 138 & 68 & 25.91 \\
+Historical & PE-34E & 0.000944 & 125 & 59 & 54.19 \\
+Late, paired & PE-38  & 0.000762 & 136 & 69 & 26.10 \\
+Late, paired & PE-34E & 0.000733 & 124 & 59 & 54.19 \\
+Late, supplemented & PE-38  & 0.000585 & 136 & 68 & 25.91 \\
+Late, supplemented & PE-34E & 0.000777 & 124 & 59 & 54.19 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\tabnote{National loss is the decline from the best portfolio in percentage points (pp). The next two columns count provinces out of 194. The final column sums the population shares of provinces doing better with the substitute. The historical PE-34E row falls outside the 99\% set and shows the same road swap in both climates.}
+
+Historically the PE-08B winner raises real income in 134 provinces. Substituting PE-38 raises it in 138. El Collao (Puno) moves from $-0.017\%$ to $+0.431\%$, while Rodríguez de Mendoza (Amazonas) moves from $+3.538\%$ to $+0.311\%$. Under late RCP8.5, the PE-34E substitute gives a larger gain than the winner in 59 provinces containing 54.19\% of the population under either yield series. Caylloma (Arequipa) gains about 0.79 percentage points from this switch. A majority living in provinces that prefer an alternative is consistent with a lower national return because the national objective also weighs the sizes of gains and losses.
+
+\section{Scope of the result}
+Climate changes which sixth section meets a specified welfare floor. That finding depends on the tolerance, the candidate menu and projected harvests. The paired GAEZ v4 construction covers 71.5\% of historical harvested area and holds the remaining producing pairs at historical yields. The supplemented series uses transfers and weather proxies and holds barley neutral. The scenarios assign no likelihoods. Both capture trade adjustment at fixed harvests and omit migration, land reallocation and construction costs. Provincial figures refer to representative households. They cannot establish how many individuals within a province gain.
+
+{\small\textbf{Sources.} DeCarolis (2011), \href{https://doi.org/10.1016/j.eneco.2010.05.002}{Using modeling to generate alternatives (MGA) to expand our thinking on energy futures}. Sotelo (2020), \href{https://doi.org/10.1086/706859}{Domestic Trade Frictions and Agriculture}. Zhang (2026), \href{https://dl.tufts.edu/concern/pdfs/b8516346t}{\emph{Climate Change and the Local Value of Roads}}. FAO and IIASA (2021), \emph{Global Agro-Ecological Zones v4}. The accompanying Julia script exports the portfolio and provincial comparisons reported in the tables.}
+\end{document}
