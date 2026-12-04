@@ -63,17 +63,26 @@ python3 section_roads.py peru-climate-roads section-cache --check-winners
 
 Use the optional `--source "/path/to/Replication/input/final_arcs3.dta"` on the first command to rebuild the crosswalk from the raw inventory and its companion `pr_ccpp.dta`.
 
-## Empirical tests for the paving results
+## Empirical evidence on food prices
 
-**February 2025 road disruptions and Lima potato prices.** A fixed five-variety wholesale basket rose **15.60%** (95% interval **8.72% to 22.92%**) relative to the preceding fortnight after accounting for the weekday-matched change in 2024. The price contrast across route exposure was −8.58% and changed to +11.45% when Única was omitted. All 258 Las Lomas-exposed district routes also depended on two concurrently restricted PE-1S segments. The study measures associations during the regional disruption. [Regression table and standard errors](closures/treatment_effects.md) · [Econometric model and assumptions](closures/MODEL.md) · [Data, code and replication](closures/README.md)
+### Held-out household prices
 
-**What the data already test.** In the 2008–2011 ENAHO price holdout, the model lowers root mean squared log-price error from 0.2801 to 0.2585 across 1,170 province–crop–year observations. Grouping those same observations first, the model lowers error in **20 of 37 provinces** and **11 of 14 crops** represented in the holdout. This checks geographic price prediction. The effects of completed paving projects still need an external test. [Observed and predicted unit values](results/unit_value_fit.csv)
+The Julia model reduces root mean squared log-price error from **0.2801 to 0.2585**, a **7.7% improvement** over the crop-by-year mean estimated on the training sample. The test uses 1,170 ENAHO province–crop–year observations from 37 held-out provinces in 2008–2011. The reduction is **11.5% for rice** and **12.1% for potatoes**. Omitting each of the 22 represented departments in turn yields pooled improvements of **4.2% to 8.7%**, using the original predictions throughout. The test evaluates geographic price prediction given the historical road network and observed economic inputs. [Estimation and split](#estimation-and-held-out-prediction) · [Observed and predicted prices](results/unit_value_fit.csv) · [Validation results](results/holdout_validation.csv)
 
-| Research question | Proposed test | What to report |
-|---|---|---|
-| How sensitive are the winning sections to the fitted sourcing response? | The completed department-block bootstrap refits the sourcing response and reranks portfolios in each climate. | PE-08B loses one direct comparison to PE-34E in late paired RCP8.5 across 999 draws. Uncertainty in crop projections and road costs remains a separate question. [Bootstrap evidence](results/block_bootstrap/README.md) |
-| Did real paving bring food markets closer together? | Find completed upgrades with documented dates when traffic could use the paved road. Identify exposed market pairs from routes on the pre-upgrade network. For the same crop, grade and month, compare the absolute gap in log prices before and after opening with gaps for comparable, not-yet-exposed pairs. Screen controls for network spillovers. | Plot trends before opening, run placebo dates, allow for shared road exposure in the uncertainty estimates, and compare the observed change with the model prediction for the same roads, markets and price measure. First establish which corridors have overlapping price histories and verifiable dates. [INFOBRAS works registry](https://www.gob.pe/institucion/contraloria/pages/10795-conocer-el-estado-de-las-obras-publicas-en-todo-el-peru-infobras) · [MIDAGRI market prices](https://www.gob.pe/institucion/midagri/informes-publicaciones/1211-boletin-de-precios-diarios-de-alimentos) · [Staggered difference-in-differences](https://doi.org/10.1016/j.jeconom.2020.12.001) |
-| Does paving change who bears a bad harvest? | Extend the opening study with crop-specific growing-season weather shocks in supplying provinces. Define exposure from pre-opening sourcing patterns. Compare consumer basket prices and producer receipts separately in exposed and comparison places. | Estimate the change in sensitivity to historical shocks after paving. Compare the direction with the Julia predictions for those shocks. Report the crops and places observed on each side of the market. Long-run climate scenarios remain projections. |
+Run `julia --startup-file=no holdout_validation.jl` from the repository root to regenerate the pooled, crop-specific and department-omission results from the committed predictions. The original estimation script regenerates those predictions from the data release. [Validation code](holdout_validation.jl) · [Model estimation code](run.jl) · [Data and setup](#reproduce-the-run)
+
+### Lima wholesale potato prices during the February 2025 disruptions
+
+During February 13–18, the fixed basket of five potato varieties cost **15.60% more** relative to the preceding fortnight after subtracting the change between the corresponding weekdays in 2024. A tonnage-weighted geometric index rose **17.31%**. These are Newey–West standard errors and pointwise confidence intervals conditional on the episode. [Stata estimates and sensitivity checks](closures/treatment_effects.md)
+
+| Wholesale index | Estimated change | Standard error (percentage points) | 95% interval |
+|---|---:|---:|---:|
+| Fixed-quantity basket | +15.60% | 3.51 | +8.72% to +22.92% |
+| Tonnage-weighted geometric index | +17.31% | 3.98 | +9.54% to +25.62% |
+
+Julia also predicts an increase, **1.18%** in Lima province's consumer potato index under a sustained Las Lomas closure on the historical network. The observed changes cover a regional disruption at one wholesale market. Prices were moving before the event, and two concurrent restrictions shared all 258 district routes exposed to Las Lomas. These differences limit the comparison to the direction of the price response. [Julia predictions](closures/julia_lima_prices.csv) · [Methods and assumptions](closures/MODEL.md)
+
+Run `do las_lomas.do` in Stata from the `closures` directory and then `python3 regression_table.py` to regenerate the tables using the committed inputs. [Stata code](closures/las_lomas.do) · [Julia closure experiment](closures/closure.jl) · [Data and reproduction](closures/README.md)
 
 ## Paving portfolios under a 1,000 km limit
 
