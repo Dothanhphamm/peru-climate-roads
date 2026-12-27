@@ -4,7 +4,7 @@ If Peru can pave at most 1,000 km of national roads, which sections deliver the 
 
 **Five sections appear in every plan that delivers at least 99% of the best national gain.** Adding PE-08B as the sixth section maximizes the gain under historical yields and all six future cases. Replacing it with PE-38 preserves at least 99% in every case, but changes who benefits.
 
-[Read the working paper](paper/main.pdf) · [View the tables](paper/tables.md) · [Explore provincial results](results/section_portfolios/near_optimal/swap_provinces_pp.csv) · [Reproduce the analysis](#reproduce-the-run)
+[Read the working paper](paper/main.pdf) · [View the tables](paper/tables.md) · [Explore provincial results](results/section_portfolios/near_optimal/swap_provinces_pp.csv) · [How this study extends Sotelo and Zhang](#how-this-study-extends-sotelo-and-zhang) · [Reproduce the analysis](#reproduce-the-run)
 
 ## What changes when Peru substitutes a road?
 
@@ -31,11 +31,15 @@ PE-34E clears the 99% threshold only under late-century RCP8.5, with either yiel
 
 [Candidate sections and lengths](results/section_portfolios/candidates.csv) · [Screening decisions](results/section_portfolios/screen.csv) · [All plans](results/section_portfolios/plans.csv) · [All 47,873 evaluations across both candidate sets](results/section_portfolios/scores.csv)
 
-### What this study adds
+## How this study extends Sotelo and Zhang
 
-The model uses [Sotelo's road calibration](https://doi.org/10.1086/706859) and follows [Zhang's comparison of paving gains across climates](https://dl.tufts.edu/concern/pdfs/b8516346t). This analysis reconstructs the yield shocks, estimates substitution across suppliers of the same crop from household purchases, and searches for road combinations that preserve most of the national gain. It also measures how each substitution redistributes gains across provinces.
+**Sotelo (2020) provides the road network and freight costs.** I use his estimates to calculate the cheapest route between districts and the cost of shipping along it. I extend that calculation to individual road sections and combinations of sections. For each paving plan, I recompute routes across the network so that two improvements along the same journey can affect each other's value. [Sotelo, *Domestic Trade Frictions and Agriculture*](https://doi.org/10.1086/706859) · [Road routing code](section_roads.py)
 
-[Parameter sources and sensitivity](closures/MODEL.md#parameter-provenance) · [Model code](model.jl) · [Portfolio search](section_search.jl) · [Working paper source](paper/main.tex)
+**Zhang (2026) provides the climate comparison and the three port gateways.** I follow his approach of comparing paved and existing roads under the same climate, then subtracting the historical paving gain. I reconstruct province–crop yield changes from GAEZ v4 and test two ways of handling missing yield estimates. I extend the comparison to a planning decision. If a road becomes unavailable, which substitute preserves most of the national gain across climates, and how does that choice affect each province? [Zhang, *Climate Change and the Local Value of Roads*](https://dl.tufts.edu/concern/pdfs/b8516346t) · [Climate calculations](climate.jl)
+
+**The short-run model and price estimates are specific to this project.** Zhang's production model allows farmers to reallocate land across crops. Here, each climate determines the harvest before the road comparison begins. Paving changes where households buy each crop and the prices growers receive. I estimate how readily households switch suppliers of the same crop using ENAHO purchase prices. The estimated elasticity is **2.66**. I test price predictions in 37 held-out provinces and use department-level resampling to check whether the road ranking survives uncertainty in that estimate.
+
+[Parameter sources and assumptions](closures/MODEL.md#parameter-provenance) · [Model code](model.jl) · [Portfolio search](section_search.jl) · [Working paper source](paper/main.tex)
 
 ## How robust is the road choice?
 
